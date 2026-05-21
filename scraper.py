@@ -9,9 +9,9 @@ import aiohttp
 from bs4 import BeautifulSoup
 
 # --- CONFIGURATION VARIABLES ---
-search_query = "gym in boring road"
-locality = "in boring road"
-city = "Patna"
+search_query = "Gyms"
+locality = "in Dubai Marina"
+city = "Dubai"
 num_of_leads = 50
 client_id_start = 52
 
@@ -113,11 +113,6 @@ INDIAN_STATES = [
     "Puducherry", "Jammu and Kashmir", "Ladakh"
 ]
 
-async def handle_route(route):
-    if route.request.resource_type in ["image", "stylesheet", "font", "media"]:
-        await route.abort()
-    else:
-        await route.continue_()
 
 async def main():
     industry = clean_industry(search_query, locality, city)
@@ -128,7 +123,7 @@ async def main():
     
     leads = []
     
-    print(f"Starting scraper for query: '{search_query}'")
+    print(f"Starting scraper for query: '{search_query} {locality} {city}'")
     print(f"Targeting: {num_of_leads} leads")
     
     async with async_playwright() as p:
@@ -137,9 +132,8 @@ async def main():
         page = await context.new_page()
         await Stealth().apply_stealth_async(page)
         
-        await page.route("**/*", handle_route)
-        
-        search_url = f"https://www.google.com/maps/search/{quote_plus(search_query)}"
+        full_query = f"{search_query} {locality} {city}".strip()
+        search_url = f"https://www.google.com/maps/search/{quote_plus(full_query)}"
         await page.goto(search_url)
         
         feed_selector = 'div[role="feed"]'
@@ -186,16 +180,18 @@ async def main():
                     print("No new cards found after scrolling multiple times. Ending early.")
                     break
                 
-                # Scroll the last card into view to trigger lazy loading
-                if cards:
-                    last_card = cards[-1]
-                    await last_card.evaluate("node => node.scrollIntoView({block: 'end'})")
-                    await page.wait_for_timeout(2500)
-                else:
-                    feed_handle = await page.query_selector(feed_selector)
-                    if feed_handle:
-                        await page.evaluate('(element) => { element.scrollBy(0, 1000); }', feed_handle)
-                        await page.wait_for_timeout(2500) 
+                # Scroll the feed container to trigger lazy loading via PageDown
+                await page.bring_to_front()
+                cards_fresh = await page.query_selector_all('a[href*="https://www.google.com/maps/place/"]')
+                if cards_fresh:
+                    try:
+                        await cards_fresh[-1].hover()
+                        await cards_fresh[-1].focus()
+                        await page.keyboard.press("PageDown")
+                        await page.keyboard.press("PageDown")
+                    except Exception:
+                        pass
+                    await page.wait_for_timeout(3000)
                 continue
 
             # Reset counter since we found cards
@@ -313,15 +309,18 @@ async def main():
                         pass
                 finally:
                     await detail_page.close()
-            if cards:
-                last_card = cards[-1]
-                await last_card.evaluate("node => node.scrollIntoView({block: 'end'})")
-                await page.wait_for_timeout(2500)
-            else:
-                feed_handle = await page.query_selector(feed_selector)
-                if feed_handle:
-                    await page.evaluate('(element) => { element.scrollBy(0, 1000); }', feed_handle)
-                    await page.wait_for_timeout(2500)
+            # Scroll the feed container for the next batch via PageDown
+            await page.bring_to_front()
+            cards_fresh = await page.query_selector_all('a[href*="https://www.google.com/maps/place/"]')
+            if cards_fresh:
+                try:
+                    await cards_fresh[-1].hover()
+                    await cards_fresh[-1].focus()
+                    await page.keyboard.press("PageDown")
+                    await page.keyboard.press("PageDown")
+                except Exception:
+                    pass
+                await page.wait_for_timeout(3000)
 
         await browser.close()
         
