@@ -12,15 +12,15 @@ from bs4 import BeautifulSoup
 search_query = "gym in boring road"
 locality = "in boring road"
 city = "Patna"
-num_of_leads = 25
+num_of_leads = 50
 client_id_start = 52
 
 # --- SCRIPT ---
 COLUMNS = [
-    "Client ID", "Date Added", "Business Name", "Owner Name", "Industry/Niche", 
-    "City/State", "Contact Person", "Phone Number", "WhatsApp", "Email", 
-    "Instagram", "LinkedIn", "Website URL", "Google Maps URL", "Outreach Platform", 
-    "Outreach Date", "Follow-Up Date", "Current Status", "Priority Level", 
+    "Client ID", "Date Added", "Business Name", "Industry/Niche", "City/State", 
+    "Phone/WhatsApp", "Email", "Instagram", "LinkedIn", "Website URL", "Ratings", "Number Of Reviews", 
+    "Timings", "Address", "Maps URL", "Owner Name", "Contact Person", 
+    "Outreach Platform", "Outreach Date", "Follow-Up Date", "Current Status", "Priority Level", 
     "Interested Services", "Pain Points", "Project Type", "Estimated Budget", 
     "Quoted Price", "Negotiation Status", "Meeting Scheduled", "Meeting Date", 
     "Proposal Sent", "Contract Sent", "Payment Status", "Advance Received", 
@@ -214,7 +214,7 @@ async def main():
                     
                     try:
                         await detail_page.wait_for_selector('h1', timeout=5000)
-                        await detail_page.wait_for_timeout(2000)
+                        await detail_page.wait_for_timeout(1500)
                         
                         name = name_attr
                         if not name:
@@ -226,17 +226,50 @@ async def main():
                                 if name_elem:
                                     name = await name_elem.inner_text()
                             
-                        phone = ""
-                        phone_elem = await detail_page.query_selector('button[data-item-id^="phone:tel:"]')
-                        if phone_elem:
-                            phone_attr = await phone_elem.get_attribute('data-item-id')
+                        phones = []
+                        phone_elems = await detail_page.query_selector_all('button[data-item-id^="phone:tel:"]')
+                        for pe in phone_elems:
+                            phone_attr = await pe.get_attribute('data-item-id')
                             if phone_attr:
-                                phone = phone_attr.replace('phone:tel:', '')
+                                p_num = phone_attr.replace('phone:tel:', '').strip()
+                                if p_num and p_num not in phones:
+                                    phones.append(p_num)
+                        phone = " / ".join(phones)
+                                
+                        # Extract Ratings and Reviews
+                        rating = ""
+                        num_reviews = ""
+                        rating_elem = await detail_page.query_selector('div.F7nice span[aria-hidden="true"]')
+                        if rating_elem:
+                            rating = await rating_elem.inner_text()
+                            
+                        reviews_elem = await detail_page.query_selector('div.F7nice span[aria-label*="reviews"]')
+                        if reviews_elem:
+                            num_reviews_text = await reviews_elem.get_attribute('aria-label')
+                            if num_reviews_text:
+                                num_reviews = num_reviews_text.replace("reviews", "").replace("review", "").replace("(", "").replace(")", "").strip()
+                                
+                        # Extract Timings
+                        timings = ""
+                        timings_elem = await detail_page.query_selector('.ZDu9vd')
+                        if timings_elem:
+                            timings = (await timings_elem.inner_text()).replace('\n', ' ').strip()
+                        if not timings:
+                            alt_timing = await detail_page.query_selector('[data-item-id*="schedule"]')
+                            if alt_timing:
+                                timings = (await alt_timing.inner_text()).replace('\n', ' ').strip()
+                                if not timings:
+                                    timings = await alt_timing.get_attribute('aria-label') or ""
                             
                         website = ""
                         website_elem = await detail_page.query_selector('a[data-item-id="authority"]')
                         if website_elem:
                             website = await website_elem.get_attribute('href')
+                            
+                        address = ""
+                        addr_elem = await detail_page.query_selector('[data-item-id="address"] .Io6YTe, [data-item-id="address"]')
+                        if addr_elem:
+                            address = (await addr_elem.inner_text()).strip()
                             
                         # Extract State by parsing the entire body text of the maps listing
                         state_found = "State"
@@ -260,13 +293,16 @@ async def main():
                         lead_row["Business Name"] = name
                         lead_row["Industry/Niche"] = industry
                         lead_row["City/State"] = city_state_loc
-                        lead_row["Phone Number"] = phone
-                        lead_row["WhatsApp"] = phone 
-                        lead_row["Website URL"] = website
-                        lead_row["Google Maps URL"] = url
+                        lead_row["Phone/WhatsApp"] = phone
                         lead_row["Email"] = website_data["Email"]
                         lead_row["Instagram"] = website_data["Instagram"]
                         lead_row["LinkedIn"] = website_data["LinkedIn"]
+                        lead_row["Ratings"] = rating
+                        lead_row["Number Of Reviews"] = num_reviews
+                        lead_row["Timings"] = timings
+                        lead_row["Address"] = address.replace('\n', ', ') if address else ""
+                        lead_row["Maps URL"] = url
+                        lead_row["Website URL"] = website
                         
                         leads.append(lead_row)
                         print(f"[SUCCESS] Client ID #{client_id_counter}: '{name}' parsed completely.")
@@ -291,6 +327,29 @@ async def main():
         
     df = pd.DataFrame(leads, columns=COLUMNS)
     df.to_excel('google_maps_leads.xlsx', index=False)
+    
+    # --- AUTO ADJUST COLUMN WIDTHS ---
+    try:
+        from openpyxl import load_workbook
+        from openpyxl.utils import get_column_letter
+        
+        wb = load_workbook('google_maps_leads.xlsx')
+        ws = wb.active
+        for col in ws.columns:
+            max_length = 0
+            column = col[0].column_letter
+            for cell in col:
+                try:
+                    if len(str(cell.value)) > max_length:
+                        max_length = len(str(cell.value))
+                except:
+                    pass
+            adjusted_width = (max_length + 2)
+            ws.column_dimensions[column].width = adjusted_width
+            
+        wb.save('google_maps_leads.xlsx')
+    except Exception as e:
+        print(f"Could not autofit columns: {e}")
     
     if len(leads) < num_of_leads:
         print(f"\nTarget requested: {num_of_leads} | Actual leads fetched: {len(leads)} due to location boundary exhaustion. File safely saved.")
