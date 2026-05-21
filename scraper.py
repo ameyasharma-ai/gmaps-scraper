@@ -103,6 +103,16 @@ async def crawl_website(url):
             
     return results
 
+INDIAN_STATES = [
+    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", 
+    "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", 
+    "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", 
+    "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", 
+    "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", 
+    "Chandigarh", "Dadra and Nagar Haveli", "Daman and Diu", "Delhi", "Lakshadweep", 
+    "Puducherry", "Jammu and Kashmir", "Ladakh"
+]
+
 async def handle_route(route):
     if route.request.resource_type in ["image", "stylesheet", "font", "media"]:
         await route.abort()
@@ -111,7 +121,11 @@ async def handle_route(route):
 
 async def main():
     industry = clean_industry(search_query, locality, city)
-    today = datetime.datetime.now().strftime("%Y-%m-%d")
+    now = datetime.datetime.now()
+    today_formatted = f"{now.month}/{now.day}/{now.strftime('%y')}"
+    
+    clean_loc = re.sub(r'^(in|near|at|around|on)\s+', '', locality, flags=re.IGNORECASE).title()
+    
     leads = []
     
     print(f"Starting scraper for query: '{search_query}'")
@@ -224,14 +238,28 @@ async def main():
                         if website_elem:
                             website = await website_elem.get_attribute('href')
                             
+                        # Extract State by parsing the entire body text of the maps listing
+                        state_found = "State"
+                        try:
+                            body_text = await detail_page.inner_text('body', timeout=2000)
+                            for s in INDIAN_STATES:
+                                if re.search(r'\b' + re.escape(s) + r'\b', body_text, re.IGNORECASE):
+                                    state_found = s
+                                    break
+                        except Exception:
+                            pass
+                                    
+                        # Construct the dynamic City/State/Locality string
+                        city_state_loc = f"{city.title()}/{state_found}/{clean_loc}"
+                            
                         website_data = await crawl_website(website)
                         
                         lead_row = {col: "" for col in COLUMNS}
                         lead_row["Client ID"] = client_id_counter
-                        lead_row["Date Added"] = today
+                        lead_row["Date Added"] = today_formatted
                         lead_row["Business Name"] = name
                         lead_row["Industry/Niche"] = industry
-                        lead_row["City/State"] = city
+                        lead_row["City/State"] = city_state_loc
                         lead_row["Phone Number"] = phone
                         lead_row["WhatsApp"] = phone 
                         lead_row["Website URL"] = website
