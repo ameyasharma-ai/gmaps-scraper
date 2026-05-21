@@ -1,0 +1,273 @@
+import asyncio
+import re
+import datetime
+from urllib.parse import quote_plus
+import pandas as pd
+from playwright.async_api import async_playwright
+from playwright_stealth import Stealth
+import aiohttp
+from bs4 import BeautifulSoup
+
+# --- CONFIGURATION VARIABLES ---
+search_query = "gym in boring road"
+locality = "in boring road"
+city = "Patna"
+num_of_leads = 25
+client_id_start = 52
+
+# --- SCRIPT ---
+COLUMNS = [
+    "Client ID", "Date Added", "Business Name", "Owner Name", "Industry/Niche", 
+    "City/State", "Contact Person", "Phone Number", "WhatsApp", "Email", 
+    "Instagram", "LinkedIn", "Website URL", "Google Maps URL", "Outreach Platform", 
+    "Outreach Date", "Follow-Up Date", "Current Status", "Priority Level", 
+    "Interested Services", "Pain Points", "Project Type", "Estimated Budget", 
+    "Quoted Price", "Negotiation Status", "Meeting Scheduled", "Meeting Date", 
+    "Proposal Sent", "Contract Sent", "Payment Status", "Advance Received", 
+    "Final Payment", "Delivery Deadline", "Project Status", "Testimonials Received", 
+    "Referral Potential", "Notes"
+]
+
+def clean_industry(query, loc, cit):
+    stop_words = ["in", "near", "at", "around", "on", "the", loc.lower(), cit.lower()]
+    query_lower = query.lower()
+    loc_lower = loc.lower()
+    
+    if loc_lower in query_lower:
+        query_lower = query_lower.replace(loc_lower, "").strip()
+        
+    words = query_lower.split()
+    cleaned_words = [w for w in words if w not in stop_words]
+    
+    if not cleaned_words:
+        return query.title()
+    return " ".join(cleaned_words).title()
+
+async def crawl_website(url):
+    results = {
+        "Email": "",
+        "Instagram": "",
+        "LinkedIn": "",
+        "Owner Name": "",
+        "Contact Person": ""
+    }
+    if not url:
+        return results
+
+    timeout = aiohttp.ClientTimeout(total=15)
+    
+    if not url.startswith('http'):
+        url = 'https://' + url
+        
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            urls_to_check = [url]
+            if url.endswith('/'):
+                urls_to_check.extend([url + 'contact', url + 'about'])
+            else:
+                urls_to_check.extend([url + '/contact', url + '/about'])
+            
+            emails = set()
+            instagrams = set()
+            linkedins = set()
+            
+            for u in urls_to_check:
+                try:
+                    async with session.get(u, ssl=False) as response:
+                        if response.status == 200:
+                            text = await response.text()
+                            soup = BeautifulSoup(text, 'html.parser')
+                            
+                            found_emails = re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', text)
+                            for e in found_emails:
+                                if not any(x in e.lower() for x in ['.png', '.jpg', '.jpeg', '.gif', 'sentry', 'wix']):
+                                    emails.add(e)
+                            
+                            for a in soup.find_all('a', href=True):
+                                href = a['href']
+                                if 'instagram.com' in href:
+                                    instagrams.add(href)
+                                if 'linkedin.com' in href:
+                                    linkedins.add(href)
+                except Exception:
+                    pass
+
+            if emails:
+                results["Email"] = ", ".join(list(emails))
+            if instagrams:
+                results["Instagram"] = ", ".join(list(instagrams))
+            if linkedins:
+                results["LinkedIn"] = ", ".join(list(linkedins))
+    except Exception as e:
+        print(f"Error initializing session for {url}: {e}")
+            
+    return results
+
+async def handle_route(route):
+    if route.request.resource_type in ["image", "stylesheet", "font", "media"]:
+        await route.abort()
+    else:
+        await route.continue_()
+
+async def main():
+    industry = clean_industry(search_query, locality, city)
+    today = datetime.datetime.now().strftime("%Y-%m-%d")
+    leads = []
+    
+    print(f"Starting scraper for query: '{search_query}'")
+    print(f"Targeting: {num_of_leads} leads")
+    
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=False, args=['--window-size=1920,1080'])
+        context = await browser.new_context(viewport={'width': 1920, 'height': 1080})
+        page = await context.new_page()
+        await Stealth().apply_stealth_async(page)
+        
+        await page.route("**/*", handle_route)
+        
+        search_url = f"https://www.google.com/maps/search/{quote_plus(search_query)}"
+        await page.goto(search_url)
+        
+        feed_selector = 'div[role="feed"]'
+        try:
+            await page.wait_for_selector(feed_selector, timeout=15000)
+        except Exception:
+            print("Could not find the feed container. Exiting.")
+            await browser.close()
+            return
+            
+        scraped_urls = set()
+        client_id_counter = client_id_start
+        end_reached = False
+        empty_scroll_count = 0
+        
+        while len(leads) < num_of_leads and not end_reached:
+            # First, check if the end marker is visible at the current scroll position
+            # Sometimes it's loaded without scrolling much
+            end_marker = await page.query_selector('span:has-text("You\'ve reached the end of the list.")')
+            if end_marker and await end_marker.is_visible():
+                end_reached = True
+            
+            # Wait for feed to be ready (especially after coming back from a detail view)
+            try:
+                await page.wait_for_selector('a[href*="https://www.google.com/maps/place/"]', timeout=3000)
+            except Exception:
+                pass
+                
+            cards = await page.query_selector_all('a[href*="https://www.google.com/maps/place/"]')
+            
+            new_items = []
+            for card in cards:
+                url = await card.get_attribute("href")
+                name = await card.get_attribute("aria-label")
+                if url and url not in scraped_urls:
+                    new_items.append((name, url))
+            
+            if not new_items and end_reached:
+                break
+                
+            if not new_items:
+                empty_scroll_count += 1
+                if empty_scroll_count > 5:
+                    print("No new cards found after scrolling multiple times. Ending early.")
+                    break
+                
+                # Scroll the last card into view to trigger lazy loading
+                if cards:
+                    last_card = cards[-1]
+                    await last_card.evaluate("node => node.scrollIntoView({block: 'end'})")
+                    await page.wait_for_timeout(2500)
+                else:
+                    feed_handle = await page.query_selector(feed_selector)
+                    if feed_handle:
+                        await page.evaluate('(element) => { element.scrollBy(0, 1000); }', feed_handle)
+                        await page.wait_for_timeout(2500) 
+                continue
+
+            # Reset counter since we found cards
+            empty_scroll_count = 0
+
+            for name_attr, url in new_items:
+                if len(leads) >= num_of_leads:
+                    break
+                    
+                scraped_urls.add(url)
+                
+                # Open details in a new tab to preserve the search list state perfectly
+                detail_page = await context.new_page()
+                try:
+                    await detail_page.goto(url, timeout=30000)
+                    
+                    try:
+                        await detail_page.wait_for_selector('h1', timeout=5000)
+                        await detail_page.wait_for_timeout(2000)
+                        
+                        name = name_attr
+                        if not name:
+                            name_elem = await detail_page.query_selector('h1.DUwDvf')
+                            if name_elem:
+                                name = await name_elem.inner_text()
+                            else:
+                                name_elem = await detail_page.query_selector('h1')
+                                if name_elem:
+                                    name = await name_elem.inner_text()
+                            
+                        phone = ""
+                        phone_elem = await detail_page.query_selector('button[data-item-id^="phone:tel:"]')
+                        if phone_elem:
+                            phone_attr = await phone_elem.get_attribute('data-item-id')
+                            if phone_attr:
+                                phone = phone_attr.replace('phone:tel:', '')
+                            
+                        website = ""
+                        website_elem = await detail_page.query_selector('a[data-item-id="authority"]')
+                        if website_elem:
+                            website = await website_elem.get_attribute('href')
+                            
+                        website_data = await crawl_website(website)
+                        
+                        lead_row = {col: "" for col in COLUMNS}
+                        lead_row["Client ID"] = client_id_counter
+                        lead_row["Date Added"] = today
+                        lead_row["Business Name"] = name
+                        lead_row["Industry/Niche"] = industry
+                        lead_row["City/State"] = city
+                        lead_row["Phone Number"] = phone
+                        lead_row["WhatsApp"] = phone 
+                        lead_row["Website URL"] = website
+                        lead_row["Google Maps URL"] = url
+                        lead_row["Email"] = website_data["Email"]
+                        lead_row["Instagram"] = website_data["Instagram"]
+                        lead_row["LinkedIn"] = website_data["LinkedIn"]
+                        
+                        leads.append(lead_row)
+                        print(f"[SUCCESS] Client ID #{client_id_counter}: '{name}' parsed completely.")
+                        client_id_counter += 1
+                        
+                    except Exception as e:
+                        print(f"Error extracting detail for card: {e}")
+                        pass
+                finally:
+                    await detail_page.close()
+            if cards:
+                last_card = cards[-1]
+                await last_card.evaluate("node => node.scrollIntoView({block: 'end'})")
+                await page.wait_for_timeout(2500)
+            else:
+                feed_handle = await page.query_selector(feed_selector)
+                if feed_handle:
+                    await page.evaluate('(element) => { element.scrollBy(0, 1000); }', feed_handle)
+                    await page.wait_for_timeout(2500)
+
+        await browser.close()
+        
+    df = pd.DataFrame(leads, columns=COLUMNS)
+    df.to_excel('google_maps_leads.xlsx', index=False)
+    
+    if len(leads) < num_of_leads:
+        print(f"\nTarget requested: {num_of_leads} | Actual leads fetched: {len(leads)} due to location boundary exhaustion. File safely saved.")
+    else:
+        print(f"\nTarget requested: {num_of_leads} | Actual leads fetched: {len(leads)}. Target reached. File safely saved.")
+
+if __name__ == "__main__":
+    asyncio.run(main())
