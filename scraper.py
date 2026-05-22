@@ -7,12 +7,66 @@ from playwright.async_api import async_playwright
 from playwright_stealth import Stealth
 import aiohttp
 from bs4 import BeautifulSoup
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+
+async def extract_city_state_llm(address):
+    models = [
+        "openai/gpt-oss-120b:free",
+        "tencent/hy3-preview:free",
+        "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+        "nousresearch/hermes-3-llama-3.1-405b:free",
+        "liquid/lfm-2.5-1.2b-instruct:free",
+        "qwen/qwen3-coder:free",
+        "nvidia/nemotron-nano-9b-v2:free"
+    ]
+    
+    prompt = f"Extract the Locality (Street/Neighborhood), City, State/Region/Province, and Country from the following address: '{address}'. If it is an international address where states do not exist, use the Emirate/Region as the State. If any component is missing, leave it blank. You must respond strictly in this exact format with no extra text: LOCALITY: <locality> | CITY: <city> | STATE: <state> | COUNTRY: <country>"
+    
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Content-Type": "application/json"
+    }
+    
+    async with aiohttp.ClientSession() as session:
+        for model in models:
+            payload = {
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}]
+            }
+            try:
+                async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=15) as response:
+                    if response.status == 200:
+                        data = await response.json()
+                        if "choices" in data and len(data["choices"]) > 0:
+                            content = data["choices"][0]["message"]["content"].strip()
+                            import re
+                            loc_match = re.search(r'LOCALITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                            city_match = re.search(r'CITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                            state_match = re.search(r'STATE:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                            country_match = re.search(r'COUNTRY:\s*(.*?)$', content, re.IGNORECASE)
+                            if loc_match and city_match and state_match and country_match:
+                                l = loc_match.group(1).strip()
+                                c = city_match.group(1).strip()
+                                s = state_match.group(1).strip()
+                                co = country_match.group(1).strip()
+                                print(f"      [LLM Fallback] Successfully parsed with {model}: Locality='{l}', City='{c}', State='{s}', Country='{co}'")
+                                return l, c, s, co
+                    elif response.status == 429:
+                        await asyncio.sleep(2)
+            except Exception:
+                pass
+                
+    return "Failed to extract", "Failed to extract", "Failed to extract", "Failed to extract"
 
 # --- CONFIGURATION VARIABLES ---
 search_query = "restaurants"
-locality = "in Texas"
-city = "USA "
-num_of_leads = 5
+locality = "in USA"
+city = "Texas"
+num_of_leads = 2
 client_id_start = 1
 
 SPREADSHEET_NAME = "Google Maps Leads"
@@ -95,7 +149,7 @@ async def crawl_website(url, context, maps_socials=None):
             print(f"  [Deep Crawl]  | Crawling {pages_crawled}/{total_pages}   | {current_url}")
             
             try:
-                await page.goto(current_url, timeout=15000, wait_until="domcontentloaded")
+                await page.goto(current_url, timeout=60000, wait_until="domcontentloaded")
                 
                 # Intelligently close popups (Cookies, Overlays)
                 try:
@@ -118,8 +172,8 @@ async def crawl_website(url, context, maps_socials=None):
                     await page.evaluate('''async () => {
                         await new Promise((resolve) => {
                             let totalHeight = 0;
-                            let distance = 800;
-                            let maxScrolls = 200; // Allows up to 160,000 pixels deep!
+                            let distance = 3000;
+                            let maxScrolls = 40; // 120,000 pixels deep
                             let scrolls = 0;
                             let timer = setInterval(() => {
                                 let scrollHeight = document.body.scrollHeight;
@@ -130,18 +184,24 @@ async def crawl_website(url, context, maps_socials=None):
                                     clearInterval(timer);
                                     resolve();
                                 }
-                            }, 50); // Double speed to save execution time
+                            }, 100); // 100ms micro-interval (generous scrolling)
                         });
                     }''')
                 except Exception:
                     pass
-                await page.wait_for_timeout(2500) # Give lazy-loaded React/NextJS footers time to inject HTML
+                
+                # Smart SPA Delay: Wait for React/Next.js to fully hydrate the DOM before ripping
+                if pages_crawled == 1:
+                    await page.wait_for_timeout(10000)
+                else:
+                    await page.wait_for_timeout(5000)
                 
                 html = await page.content()
                 
-                # Extract emails (Robust Universal Regex with boundaries and TLD length limits)
+                # Extract emails (Robust Universal Regex with strict TLDs)
                 import re
-                found_emails = re.findall(r'\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,10})\b', html)
+                valid_tlds = r'(?:com|net|org|edu|gov|mil|int|info|biz|name|pro|aero|coop|museum|jobs|travel|mobi|cat|tel|asia|post|arpa|io|me|tv|ai|app|dev|tech|store|shop|online|site|website|club|xyz|global|[a-z]{2})'
+                found_emails = re.findall(rf'\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.{valid_tlds})\b', html, re.IGNORECASE)
                 generic_emails = ['user@', 'example', 'filler@', 'domain.com', 'mysite.com', 'godaddy.com', 'wix', 'sentry', 'email.com', '.png', '.jpg', '.jpeg', '.gif', '.css', '.js', 'checkout.if', 'name@', 'test@']
                 for e in found_emails:
                     if not any(x in e.lower() for x in generic_emails):
@@ -150,8 +210,8 @@ async def crawl_website(url, context, maps_socials=None):
                             print(f"  [Deep Crawl]  | {'Email'.ljust(11)} | {clean_e}")
                             results["Email"].add(clean_e)
                         
-                # Industry robust technique: Parse obfuscated emails (All known patterns)
-                obfuscation_pattern = r'([A-Za-z0-9._%+-]+)\s*(?:\[at\]|\(at\)|\{at\}|<at>|@|\bAT\b|\bat\b|_at_|-at-)\s*([A-Za-z0-9.-]+)\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|\.|\bDOT\b|\bdot\b|_dot_|-dot-)\s*([A-Za-z]{2,10})\b'
+                # Industry robust technique: Parse obfuscated emails (All known patterns, strict TLDs)
+                obfuscation_pattern = rf'([A-Za-z0-9._%+-]+)\s*(?:\[at\]|\(at\)|[{{]at[}}]|<at>|@|\bAT\b|\bat\b|_at_|-at-)\s*([A-Za-z0-9.-]+)\s*(?:\[dot\]|\(dot\)|[{{]dot[}}]|<dot>|\.|\bDOT\b|\bdot\b|_dot_|-dot-)\s*({valid_tlds})\b'
                 obfuscated = re.findall(obfuscation_pattern, html, re.IGNORECASE)
                 for parts in obfuscated:
                     e = f"{parts[0]}@{parts[1]}.{parts[2]}"
@@ -204,12 +264,15 @@ async def crawl_website(url, context, maps_socials=None):
                 ]
                 bad_socials = ['/p/', '/tr', '/sharer', '/pages/', '/share', '/videos/', '/watch', '/embed', '/s/', 'iframe_api', '/status/', '/hashtag/']
                 
+                def normalize_url(u):
+                    return u.replace('https://','').replace('http://','').replace('www.','').rstrip('/').lower()
+                
                 for pattern, platform in social_patterns:
                     found_links = re.findall(pattern, html)
                     for fl in found_links:
                         if not any(bad in fl.lower() for bad in bad_socials):
                             clean_fl = fl.split('?')[0].rstrip('/')
-                            if clean_fl not in results[platform]:
+                            if not any(normalize_url(clean_fl) == normalize_url(ex) for ex in results[platform]):
                                 print(f"  [Deep Crawl]  | {platform.ljust(11)} | {clean_fl}")
                                 results[platform].add(clean_fl)
                 
@@ -239,7 +302,7 @@ async def crawl_website(url, context, maps_socials=None):
                                 elif domain in ['youtube.com', 'youtu.be']: platform = 'YouTube'
                                 elif domain == 'tiktok.com': platform = 'TikTok'
                                 
-                                if platform and clean_href not in results[platform]:
+                                if platform and not any(normalize_url(clean_href) == normalize_url(ex) for ex in results[platform]):
                                     print(f"  [Deep Crawl]  | {platform.ljust(11)} | {clean_href}")
                                     results[platform].add(clean_href)
                     except Exception:
@@ -475,7 +538,7 @@ async def main():
                         await page.keyboard.press("PageDown")
                     except Exception:
                         pass
-                    await page.wait_for_timeout(3000)
+                    await page.wait_for_timeout(5000)
                 continue
 
             # Reset counter since we found cards
@@ -502,13 +565,13 @@ async def main():
                 detail_page = await context.new_page()
                 try:
                     try:
-                        await detail_page.goto(url, timeout=30000, wait_until="domcontentloaded")
+                        await detail_page.goto(url, timeout=90000, wait_until="domcontentloaded")
                     except Exception:
                         print(f"[WARNING] Slow load for '{name_attr}', attempting extraction anyway...")
                         
                     try:
-                        await detail_page.wait_for_selector('h1', timeout=5000)
-                        await detail_page.wait_for_timeout(1500)
+                        await detail_page.wait_for_selector('h1', timeout=15000)
+                        await detail_page.wait_for_timeout(5000)
                         
                         name = name_attr
                         if not name:
@@ -559,21 +622,19 @@ async def main():
                         # Extract Day-Wise Timings
                         timings = ""
                         try:
-                            # Try to find and click the dropdown (Google Maps updated DOM: removed data-item-id=schedule)
-                            dropdown = await detail_page.query_selector('[jsaction*="openhours"][aria-expanded="false"]')
-                            if not dropdown:
-                                dropdown = await detail_page.query_selector('[aria-label*="Hours"][aria-expanded="false"]')
-                                        
-                            if dropdown:
-                                await detail_page.bring_to_front()
-                                # Use physical mouse hover to force the exact nested sidebar container to scroll down
-                                await dropdown.hover(timeout=5000)
-                                await detail_page.wait_for_timeout(500)
-                                await dropdown.evaluate("node => node.style.border = '4px solid red'")
-                                await detail_page.wait_for_timeout(1000)
-                                # Execute a true synthetic mouse click
-                                await dropdown.click(timeout=5000)
-                                await detail_page.wait_for_timeout(4000)
+                            # INVISIBLE MAGIC: Forcefully click the dropdown natively in Javascript memory 
+                            # to bypass Google Maps removing targetable CSS classes and aria-labels
+                            await detail_page.evaluate('''() => {
+                                let clickables = document.querySelectorAll('[aria-expanded="false"]');
+                                for (let el of clickables) {
+                                    let txt = el.textContent || "";
+                                    let aria = el.getAttribute('aria-label') || "";
+                                    if (txt.includes('Open') || txt.includes('Closed') || txt.includes('Hours') || aria.includes('Hours') || aria.includes('Open') || aria.includes('Closed')) {
+                                        el.click(); // Trigger native DOM click event
+                                    }
+                                }
+                            }''')
+                            await detail_page.wait_for_timeout(3000) # Give the table time to render
                                 
                             # Extract table
                             table = await detail_page.query_selector('table.eKPi5e, table[class*="schedule"]')
@@ -603,31 +664,67 @@ async def main():
                         if not timings:
                             try:
                                 timings = await detail_page.evaluate('''() => {
+                                    // 1. Try to extract the HTML table directly (ignores CSS visibility)
+                                    let tables = document.querySelectorAll('table');
+                                    for (let t of tables) {
+                                        let text = t.textContent || "";
+                                        if (text.includes('Monday') || text.includes('Mon') || text.includes('Tuesday') || text.includes('Tue')) {
+                                            let rows = t.querySelectorAll('tr');
+                                            let timingList = [];
+                                            for (let r of rows) {
+                                                let cols = r.querySelectorAll('td');
+                                                if (cols.length >= 2) {
+                                                    let day = cols[0].textContent.replace(/\\u200f|\\u200e/g, '').trim();
+                                                    let hours = cols[1].textContent.replace(/\\u200f|\\u200e/g, '').trim();
+                                                    timingList.push(day + ': ' + hours);
+                                                }
+                                            }
+                                            if (timingList.length > 0) return timingList.join(' | ');
+                                        }
+                                    }
+                                    
+                                    // 2. Try the aria-label string wrapper
                                     let elems = document.querySelectorAll('[aria-label]');
                                     for (let e of elems) {
                                         let lbl = e.getAttribute('aria-label');
-                                        if (lbl && lbl.includes('Monday') && lbl.includes('Friday') && lbl.includes('Sunday')) {
-                                            return lbl;
-                                        }
-                                        if (lbl && lbl.startsWith('Hours:')) {
-                                            return lbl;
+                                        if (lbl && (lbl.includes('Monday,') || lbl.includes('Sunday,') || lbl.includes('Friday,'))) {
+                                            if (lbl.includes('AM') || lbl.includes('PM') || lbl.includes('Closed') || lbl.includes('Open')) {
+                                                return lbl;
+                                            }
                                         }
                                     }
+                                    
+                                    // 3. Fallback: Search all text nodes for schedule structure
                                     let txtElems = document.querySelectorAll('.ZDu9vd, [data-item-id*="schedule"], [aria-label*="Hours"]');
                                     for (let e of txtElems) {
-                                        let txt = e.innerText;
-                                        if (txt && (txt.includes('Mon') || txt.includes('Sun') || txt.includes('24 hours'))) {
-                                            return txt.replace(/\\n/g, ' | ').trim();
+                                        let txt = e.textContent || "";
+                                        if (txt.includes('Mon') || txt.includes('Sun') || txt.includes('24 hours')) {
+                                            return txt.trim();
                                         }
                                     }
+                                    
+                                    // 4. ULTIMATE FALLBACK: Grab the current day's Open/Close status if the full table is blocked
+                                    let simpleElems = document.querySelectorAll('div, span');
+                                    for (let e of simpleElems) {
+                                        let txt = e.textContent || "";
+                                        if ((txt.includes('Opens ') || txt.includes('Closes ')) && (txt.includes('AM') || txt.includes('PM') || txt.includes('am') || txt.includes('pm'))) {
+                                            if (txt.length > 5 && txt.length < 50) return "Summarised_time: " + txt.trim();
+                                        }
+                                    }
+                                    
                                     return "";
                                 }''')
                             except Exception:
                                 pass
                         
                         if timings:
-                            timings = re.sub(r'[^\x00-\x7F]+', ' - ', timings).strip()
-                        print(f"  [Google Maps] | {'Timings'.ljust(11)} | {timings[:100]}..." if len(timings)>100 else f"  [Google Maps] | {'Timings'.ljust(11)} | {timings}")
+                            timings = timings.replace('\n', ', ').strip()
+                            
+                        try:
+                            safe_print = timings.encode('ascii', 'replace').decode('ascii')
+                            print(f"  [Google Maps] | {'Timings'.ljust(11)} | {safe_print[:100]}..." if len(safe_print)>100 else f"  [Google Maps] | {'Timings'.ljust(11)} | {safe_print}")
+                        except Exception:
+                            pass
                             
                         website = ""
                         website_elem = await detail_page.query_selector('a[data-item-id="authority"]')
@@ -643,25 +740,36 @@ async def main():
                         print(f"  [Google Maps] | {'Address'.ljust(11)} | {address}")
                             
                         # Extract City and State dynamically from physical US Address
+                        loc_found = ""
                         city_found = city.title().strip()
                         state_found = "State"
+                        country_found = clean_loc
                         if address:
+                            is_robust = False
                             try:
                                 # Standard US Format: City, ST Zip
-                                match = re.search(r'([A-Za-z\s]+),\s*([A-Z]{2})\s+\d{5}', address)
+                                match = re.search(r'(.*?),\s*([A-Za-z\s]+),\s*([A-Z]{2})\s+\d{5}', address)
                                 if match:
-                                    city_found = match.group(1).strip()
-                                    state_found = match.group(2).strip()
+                                    loc_found = match.group(1).strip()
+                                    city_found = match.group(2).strip()
+                                    state_found = match.group(3).strip()
+                                    country_found = "United States"
+                                    is_robust = True
                                 else:
-                                    # Fallback: parse backwards from commas
                                     parts = [p.strip() for p in address.split(',')]
-                                    if len(parts) >= 2:
-                                        sz_match = re.search(r'([A-Z]{2})\s+\d{5}', parts[-1])
-                                        if sz_match:
-                                            state_found = sz_match.group(1)
-                                            city_found = parts[-2]
+                                    if len(parts) >= 4 and any(us in address.lower() for us in ['united states', 'usa', ' us']):
+                                        city_found = parts[-3]
+                                        state_found = parts[-2]
+                                        country_found = parts[-1]
+                                        loc_found = parts[-4] if len(parts) >= 4 else ""
+                                        if len(state_found) <= 4:
+                                            is_robust = True
                             except Exception:
                                 pass
+                            
+                            if not is_robust:
+                                print("      [LLM Fallback] Standard parsing tripped. Engaging global OpenRouter cascade...")
+                                loc_found, city_found, state_found, country_found = await extract_city_state_llm(address)
                                     
                         # Extract socials directly from Maps DOM
                         maps_socials = {
@@ -681,7 +789,12 @@ async def main():
                                 elif 'tiktok.com' in hl: maps_socials["TikTok"].add(href)
                                 
                         # Construct the dynamic City/State/Locality string
-                        city_state_loc = f"{city_found}/{state_found}/{clean_loc}"
+                        if city_found == "Failed to extract":
+                            city_state_loc = "Failed to extract"
+                        else:
+                            # Format: Locality/City/State/Country
+                            components = [loc_found, city_found, state_found, country_found]
+                            city_state_loc = "/".join([c for c in components if c])
                             
                         website_data = await crawl_website(website, context, maps_socials)
                         
