@@ -12,8 +12,12 @@ from bs4 import BeautifulSoup
 search_query = "Gyms"
 locality = "in Dubai Marina"
 city = "Dubai"
-num_of_leads = 50
-client_id_start = 52
+num_of_leads = 25
+client_id_start = 1
+
+SPREADSHEET_NAME = "Google Maps Leads"
+WORKSHEET_NAME = "Sheet1"
+SERVICE_ACCOUNT_FILE = "service_account.json"
 
 # --- SCRIPT ---
 COLUMNS = [
@@ -126,6 +130,47 @@ async def main():
     print(f"Starting scraper for query: '{search_query} {locality} {city}'")
     print(f"Targeting: {num_of_leads} leads")
     
+    # --- GOOGLE SHEETS SETUP ---
+    gs_enabled = False
+    try:
+        import gspread
+        import sys
+        gc = gspread.service_account(filename=SERVICE_ACCOUNT_FILE)
+        sh = gc.open(SPREADSHEET_NAME)
+        gs_worksheet = sh.worksheet(WORKSHEET_NAME)
+        
+        # Check for existing data to prevent accidental overwriting
+        target_row = client_id_start + 1
+        existing_cell = gs_worksheet.acell(f"A{target_row}").value
+        if existing_cell:
+            print(f"\n[CRITICAL WARNING] Row {target_row} already contains data in 'Client ID' column: '{existing_cell}'.")
+            print("Aborting script to prevent overwriting your Google Sheets data. Please increment 'client_id_start'.\n")
+            sys.exit(1)
+            
+        # Global deduplication setup
+        seen_leads = set()
+        print("[INFO] Fetching historical data for deduplication...")
+        all_records = gs_worksheet.get_all_values()
+        if len(all_records) > 1:
+            headers = all_records[0]
+            try:
+                name_idx = headers.index("Business Name")
+                url_idx = headers.index("Maps URL")
+                for row in all_records[1:]:
+                    if len(row) > max(name_idx, url_idx):
+                        seen_leads.add((row[name_idx].strip(), row[url_idx].strip()))
+                print(f"[INFO] Deduplication active: Loaded {len(seen_leads)} unique historical leads.")
+            except ValueError:
+                print("[WARNING] Could not map columns for deduplication. Headers might be missing.")
+            
+        gs_enabled = True
+        print(f"[INFO] Google Sheets synced successfully. Target row {target_row} is empty. Real-time uploading enabled.")
+    except SystemExit:
+        sys.exit(1)
+    except Exception as e:
+        print(f"[WARNING] Google Sheets upload disabled: {e}")
+        
+    
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=False, args=['--window-size=1920,1080'])
         context = await browser.new_context(viewport={'width': 1920, 'height': 1080})
@@ -202,6 +247,13 @@ async def main():
                     break
                     
                 scraped_urls.add(url)
+                
+                # Fast Deduplication Check (Name + Maps URL)
+                if (name_attr.strip(), url.strip()) in seen_leads:
+                    print(f"[SKIP] Duplicate detected: '{name_attr}'. Already in database. Skipping...")
+                    continue
+                    
+                seen_leads.add((name_attr.strip(), url.strip()))
                 
                 # Open details in a new tab to preserve the search list state perfectly
                 detail_page = await context.new_page()
@@ -302,6 +354,15 @@ async def main():
                         
                         leads.append(lead_row)
                         print(f"[SUCCESS] Client ID #{client_id_counter}: '{name}' parsed completely.")
+                        
+                        if gs_enabled:
+                            try:
+                                row_data = [lead_row.get(col, "") for col in COLUMNS]
+                                target_row = client_id_counter + 1
+                                gs_worksheet.update(values=[row_data], range_name=f"A{target_row}")
+                            except Exception as e:
+                                print(f"[ERROR] Failed to sync Client ID #{client_id_counter} to Google Sheets: {e}")
+                                
                         client_id_counter += 1
                         
                     except Exception as e:
