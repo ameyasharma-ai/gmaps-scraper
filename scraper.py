@@ -9,10 +9,10 @@ import aiohttp
 from bs4 import BeautifulSoup
 
 # --- CONFIGURATION VARIABLES ---
-search_query = "Gyms"
-locality = "in Dubai Marina"
-city = "Dubai"
-num_of_leads = 25
+search_query = "restaurants"
+locality = "in Texas"
+city = "USA "
+num_of_leads = 5
 client_id_start = 1
 
 SPREADSHEET_NAME = "Google Maps Leads"
@@ -22,7 +22,7 @@ SERVICE_ACCOUNT_FILE = "service_account.json"
 # --- SCRIPT ---
 COLUMNS = [
     "Client ID", "Date Added", "Business Name", "Industry/Niche", "City/State", 
-    "Phone/WhatsApp", "Email", "Instagram", "LinkedIn", "Website URL", "Ratings", "Number Of Reviews", 
+    "Phone/WhatsApp", "Website URL", "Email", "Instagram", "Facebook", "X (Twitter)", "YouTube", "TikTok", "LinkedIn", "Ratings", "Number Of Reviews", 
     "Timings", "Address", "Maps URL", "Owner Name", "Contact Person", 
     "Outreach Platform", "Outreach Date", "Follow-Up Date", "Current Status", "Priority Level", 
     "Interested Services", "Pain Points", "Project Type", "Estimated Budget", 
@@ -47,75 +47,282 @@ def clean_industry(query, loc, cit):
         return query.title()
     return " ".join(cleaned_words).title()
 
-async def crawl_website(url):
+async def crawl_website(url, context, maps_socials=None):
     results = {
-        "Email": "",
-        "Instagram": "",
-        "LinkedIn": "",
+        "Email": set(),
+        "Instagram": set(),
+        "LinkedIn": set(),
+        "Facebook": set(),
+        "X (Twitter)": set(),
+        "YouTube": set(),
+        "TikTok": set(),
         "Owner Name": "",
-        "Contact Person": ""
+        "Contact Person": "",
+        "Meta Vibe": "",
+        "Menu Services": set()
     }
-    if not url:
-        return results
-
-    timeout = aiohttp.ClientTimeout(total=15)
     
+    if maps_socials:
+        for k in results.keys():
+            if k in maps_socials and isinstance(results[k], set):
+                results[k].update(maps_socials[k])
+
+    if not url:
+        return format_socials(results)
+
     if not url.startswith('http'):
         url = 'https://' + url
         
+    page = await context.new_page()
+    visited = set()
+    to_visit = [url]
+    internal_links = set([url])
+    
+    # Crawl up to 15 sub-pages to guarantee deep coverage
+    MAX_PAGES = 15
+    pages_crawled = 0
+    
     try:
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            urls_to_check = [url]
-            if url.endswith('/'):
-                urls_to_check.extend([url + 'contact', url + 'about'])
-            else:
-                urls_to_check.extend([url + '/contact', url + '/about'])
+        while to_visit and pages_crawled < MAX_PAGES:
+            current_url = to_visit.pop(0)
+            if current_url in visited:
+                continue
+                
+            visited.add(current_url)
+            pages_crawled += 1
             
-            emails = set()
-            instagrams = set()
-            linkedins = set()
+            total_pages = min(pages_crawled + len(to_visit), MAX_PAGES)
+            print(f"  [Deep Crawl]  | Crawling {pages_crawled}/{total_pages}   | {current_url}")
             
-            for u in urls_to_check:
+            try:
+                await page.goto(current_url, timeout=15000, wait_until="domcontentloaded")
+                
+                # Intelligently close popups (Cookies, Overlays)
                 try:
-                    async with session.get(u, ssl=False) as response:
-                        if response.status == 200:
-                            text = await response.text()
-                            soup = BeautifulSoup(text, 'html.parser')
-                            
-                            found_emails = re.findall(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', text)
-                            for e in found_emails:
-                                if not any(x in e.lower() for x in ['.png', '.jpg', '.jpeg', '.gif', 'sentry', 'wix']):
-                                    emails.add(e)
-                            
-                            for a in soup.find_all('a', href=True):
-                                href = a['href']
-                                if 'instagram.com' in href:
-                                    instagrams.add(href)
-                                if 'linkedin.com' in href:
-                                    linkedins.add(href)
+                    popup_selectors = [
+                        "button:has-text('Accept')", "button:has-text('Agree')",
+                        "button:has-text('Got it')", "button:has-text('Close')",
+                        "button:has-text('Allow cookies')", ".cookie-banner button",
+                        "[aria-label='Close']"
+                    ]
+                    for selector in popup_selectors:
+                        elements = await page.query_selector_all(selector)
+                        for el in elements:
+                            if await el.is_visible():
+                                await el.click(timeout=1000)
                 except Exception:
                     pass
+                    
+                # Visually scroll to bottom to guarantee all lazy-loaded footers and elements trigger
+                try:
+                    await page.evaluate('''async () => {
+                        await new Promise((resolve) => {
+                            let totalHeight = 0;
+                            let distance = 800;
+                            let maxScrolls = 200; // Allows up to 160,000 pixels deep!
+                            let scrolls = 0;
+                            let timer = setInterval(() => {
+                                let scrollHeight = document.body.scrollHeight;
+                                window.scrollBy(0, distance);
+                                totalHeight += distance;
+                                scrolls++;
+                                if(totalHeight >= scrollHeight || scrolls >= maxScrolls){
+                                    clearInterval(timer);
+                                    resolve();
+                                }
+                            }, 50); // Double speed to save execution time
+                        });
+                    }''')
+                except Exception:
+                    pass
+                await page.wait_for_timeout(2500) # Give lazy-loaded React/NextJS footers time to inject HTML
+                
+                html = await page.content()
+                
+                # Extract emails (Robust Universal Regex with boundaries and TLD length limits)
+                import re
+                found_emails = re.findall(r'\b([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,10})\b', html)
+                generic_emails = ['user@', 'example', 'filler@', 'domain.com', 'mysite.com', 'godaddy.com', 'wix', 'sentry', 'email.com', '.png', '.jpg', '.jpeg', '.gif', '.css', '.js', 'checkout.if', 'name@', 'test@']
+                for e in found_emails:
+                    if not any(x in e.lower() for x in generic_emails):
+                        clean_e = e.lower()
+                        if clean_e not in results["Email"]:
+                            print(f"  [Deep Crawl]  | {'Email'.ljust(11)} | {clean_e}")
+                            results["Email"].add(clean_e)
+                        
+                # Industry robust technique: Parse obfuscated emails (All known patterns)
+                obfuscation_pattern = r'([A-Za-z0-9._%+-]+)\s*(?:\[at\]|\(at\)|\{at\}|<at>|@|\bAT\b|\bat\b|_at_|-at-)\s*([A-Za-z0-9.-]+)\s*(?:\[dot\]|\(dot\)|\{dot\}|<dot>|\.|\bDOT\b|\bdot\b|_dot_|-dot-)\s*([A-Za-z]{2,10})\b'
+                obfuscated = re.findall(obfuscation_pattern, html, re.IGNORECASE)
+                for parts in obfuscated:
+                    e = f"{parts[0]}@{parts[1]}.{parts[2]}"
+                    if not any(x in e.lower() for x in generic_emails):
+                        clean_e = e.lower()
+                        if clean_e not in results["Email"]:
+                            print(f"  [Deep Crawl]  | {'Email'.ljust(11)} | {clean_e}")
+                            results["Email"].add(clean_e)
+                        
+                # Explicitly parse mailto: links without fail (case-insensitive, URL decoded, comma-separated)
+                try:
+                    import urllib.parse
+                    links = await page.query_selector_all('a')
+                    for m in links:
+                        href = await m.get_attribute('href')
+                        if href and 'mailto:' in href.lower():
+                            raw_email = urllib.parse.unquote(href.lower().replace('mailto:', '').split('?')[0].strip())
+                            for split_e in raw_email.split(','):
+                                split_e = split_e.strip()
+                                if split_e and not any(x in split_e for x in generic_emails):
+                                    if split_e not in results["Email"]:
+                                        print(f"  [Deep Crawl]  | {'Email'.ljust(11)} | {split_e}")
+                                        results["Email"].add(split_e)
+                except Exception:
+                    pass
+                        
+                # BI: Extract Meta Description or H1 for Vibe Analysis
+                if pages_crawled == 1:
+                    try:
+                        vibe = await page.evaluate('''() => {
+                            let meta = document.querySelector('meta[name="description"]');
+                            if (meta && meta.content) return meta.content;
+                            let h1 = document.querySelector('h1');
+                            if (h1) return h1.innerText;
+                            return "";
+                        }''')
+                        if vibe:
+                            results["Meta Vibe"] = vibe.strip().replace('\n', ' ')
+                    except Exception:
+                        pass
+                        
+                # Raw regex fallback for socials hidden in JS objects or missing href tags
+                social_patterns = [
+                    (r'https?://(?:www\.)?instagram\.com/[a-zA-Z0-9_.-]+/?', "Instagram"),
+                    (r'https?://(?:www\.)?linkedin\.com/(?:company|in)/[a-zA-Z0-9_.-]+/?', "LinkedIn"),
+                    (r'https?://(?:www\.)?facebook\.com/[a-zA-Z0-9_.-]+/?', "Facebook"),
+                    (r'https?://(?:www\.)?(?:twitter\.com|x\.com)/[a-zA-Z0-9_.-]+/?', "X (Twitter)"),
+                    (r'https?://(?:www\.)?youtube\.com/(?:c/|channel/|user/|@)?[a-zA-Z0-9_.-]+/?', "YouTube"),
+                    (r'https?://(?:www\.)?tiktok\.com/@[a-zA-Z0-9_.-]+/?', "TikTok")
+                ]
+                bad_socials = ['/p/', '/tr', '/sharer', '/pages/', '/share', '/videos/', '/watch', '/embed', '/s/', 'iframe_api', '/status/', '/hashtag/']
+                
+                for pattern, platform in social_patterns:
+                    found_links = re.findall(pattern, html)
+                    for fl in found_links:
+                        if not any(bad in fl.lower() for bad in bad_socials):
+                            clean_fl = fl.split('?')[0].rstrip('/')
+                            if clean_fl not in results[platform]:
+                                print(f"  [Deep Crawl]  | {platform.ljust(11)} | {clean_fl}")
+                                results[platform].add(clean_fl)
+                
+                # Extract socials and internal links via DOM parsing
+                links = await page.query_selector_all('a[href]')
+                for link in links:
+                    href = await link.get_attribute('href')
+                    if not href:
+                        continue
+                    href_lower = href.lower()
+                    
+                    # Strict Domain Parsing for Socials
+                    import urllib.parse
+                    try:
+                        p = urllib.parse.urlparse(href_lower)
+                        domain = p.netloc.replace('www.', '')
+                        
+                        if domain in ['instagram.com', 'linkedin.com', 'facebook.com', 'twitter.com', 'x.com', 'youtube.com', 'youtu.be', 'tiktok.com']:
+                            if not any(bad in href_lower for bad in bad_socials):
+                                clean_href = href.split('?')[0].rstrip('/')
+                                
+                                platform = ""
+                                if domain == 'instagram.com': platform = 'Instagram'
+                                elif domain == 'linkedin.com': platform = 'LinkedIn'
+                                elif domain == 'facebook.com': platform = 'Facebook'
+                                elif domain in ['twitter.com', 'x.com']: platform = 'X (Twitter)'
+                                elif domain in ['youtube.com', 'youtu.be']: platform = 'YouTube'
+                                elif domain == 'tiktok.com': platform = 'TikTok'
+                                
+                                if platform and clean_href not in results[platform]:
+                                    print(f"  [Deep Crawl]  | {platform.ljust(11)} | {clean_href}")
+                                    results[platform].add(clean_href)
+                    except Exception:
+                        pass
+                    
+                    # BI: Extract Menu/Services URLs
+                    if any(k in href_lower for k in ['/menu', '/pricing', '/services', '/catalog']):
+                        results["Menu Services"].add(href)
+                    
+                    # Internal links for deep crawling (only from homepage)
+                    elif pages_crawled == 1 and (href.startswith('/') or (domain and domain in url) or url in href):
+                        full_href = urllib.parse.urljoin(url, href).split('#')[0].rstrip('/')
+                        if full_href not in internal_links and not any(ext in full_href for ext in ['.pdf', '.jpg', '.png']):
+                            internal_links.add(full_href)
+                            # Prioritize high-value pages so they are crawled first
+                            high_value_words = ['contact', 'about', 'connect', 'team', 'info', 'support', 'help', 'shipping', 'faq', 'directory', 'locations', 'reach', 'questions', 'inquiries', 'feedback', 'reservation', 'booking', 'sales', 'press', 'media', 'customer', 'service', 'assistance', 'staff', 'management']
+                            if any(k in full_href.lower() for k in high_value_words):
+                                to_visit.insert(0, full_href)
+                            else:
+                                to_visit.append(full_href)
+                            
+            except Exception:
+                pass
+    finally:
+        await page.close()
+        
+    return format_socials(results)
 
-            if emails:
-                results["Email"] = ", ".join(list(emails))
-            if instagrams:
-                results["Instagram"] = ", ".join(list(instagrams))
-            if linkedins:
-                results["LinkedIn"] = ", ".join(list(linkedins))
-    except Exception as e:
-        print(f"Error initializing session for {url}: {e}")
-            
-    return results
-
-INDIAN_STATES = [
-    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", 
-    "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka", 
-    "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram", 
-    "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", 
-    "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal", "Andaman and Nicobar Islands", 
-    "Chandigarh", "Dadra and Nagar Haveli", "Daman and Diu", "Delhi", "Lakshadweep", 
-    "Puducherry", "Jammu and Kashmir", "Ladakh"
-]
+def format_socials(results):
+    import urllib.parse
+    formatted = {}
+    
+    blacklist = {
+        "Instagram": ["/p/", "/reel/", "/explore/", "/stories/", "cdninstagram.com", "instagram.com/share", "instagram.com/create"],
+        "Facebook": ["/tr", "/sharer", "/pages/", "/events/", "/groups/", "/post", "/posts/", "/video/", "/2008", "/2009", "/home"],
+        "X (Twitter)": ["/status/", "/intent/", "/share", "/tweet"],
+        "YouTube": ["/embed", "/s/", "iframe_api", "/watch"],
+        "LinkedIn": ["/pulse/", "/jobs/"],
+        "TikTok": ["/video/"]
+    }
+    
+    for key, val in results.items():
+        if isinstance(val, set):
+            if key == "Email":
+                unique_emails = list(set(e.lower() for e in val))
+                formatted[key] = ", ".join(unique_emails)
+            else:
+                unique_urls = []
+                seen_norms = set()
+                for url in val:
+                    url_lower = url.lower()
+                    
+                    if key in blacklist:
+                        if any(b in url_lower for b in blacklist[key]):
+                            continue
+                            
+                    if any(ext in url_lower for ext in ['.jpg', '.png', '.jpeg', '.gif', '.mp4']):
+                        continue
+                        
+                    try:
+                        p = urllib.parse.urlparse(url)
+                        n = p.netloc.lower()
+                        if n.startswith('www.'): n = n[4:]
+                        path = p.path.rstrip('/')
+                        norm = n + path
+                        
+                        # Reconstruct the clean URL without queries or fragments
+                        clean_url = f"https://{n}{p.path}"
+                        if clean_url.endswith('/'): clean_url = clean_url[:-1]
+                    except Exception:
+                        norm = url_lower.rstrip('/')
+                        clean_url = url
+                    
+                    # Prevent naked domains like instagram.com/
+                    parts = norm.split('/')
+                    if norm not in seen_norms and len(parts) > 1 and parts[1].strip() != "":
+                        seen_norms.add(norm)
+                        unique_urls.append(clean_url)
+                        
+                formatted[key] = ", ".join(unique_urls)
+        else:
+            formatted[key] = val
+    return formatted
 
 
 async def main():
@@ -138,6 +345,38 @@ async def main():
         gc = gspread.service_account(filename=SERVICE_ACCOUNT_FILE)
         sh = gc.open(SPREADSHEET_NAME)
         gs_worksheet = sh.worksheet(WORKSHEET_NAME)
+        
+        # Check and update headers if missing/incomplete
+        try:
+            current_headers = gs_worksheet.row_values(1)
+        except Exception:
+            current_headers = []
+            
+        if current_headers != COLUMNS:
+            print("[INFO] Google Sheets headers missing or outdated. Generating CRM headers...")
+            gs_worksheet.update(values=[COLUMNS], range_name="A1")
+            sh.batch_update({
+                "requests": [
+                    {
+                        "repeatCell": {
+                            "range": {
+                                "sheetId": gs_worksheet.id,
+                                "startRowIndex": 0,
+                                "endRowIndex": 1,
+                                "startColumnIndex": 0,
+                                "endColumnIndex": len(COLUMNS)
+                            },
+                            "cell": {
+                                "userEnteredFormat": {
+                                    "textFormat": {"bold": True}
+                                }
+                            },
+                            "fields": "userEnteredFormat.textFormat"
+                        }
+                    }
+                ]
+            })
+
         
         # Check for existing data to prevent accidental overwriting
         target_row = client_id_start + 1
@@ -255,11 +494,18 @@ async def main():
                     
                 seen_leads.add((name_attr.strip(), url.strip()))
                 
+                print(f"\n=======================================================")
+                print(f"[{len(leads) + 1}/{num_of_leads}] ANALYZING LEAD: {name_attr}")
+                print(f"=======================================================")
+                
                 # Open details in a new tab to preserve the search list state perfectly
                 detail_page = await context.new_page()
                 try:
-                    await detail_page.goto(url, timeout=30000)
-                    
+                    try:
+                        await detail_page.goto(url, timeout=30000, wait_until="domcontentloaded")
+                    except Exception:
+                        print(f"[WARNING] Slow load for '{name_attr}', attempting extraction anyway...")
+                        
                     try:
                         await detail_page.wait_for_selector('h1', timeout=5000)
                         await detail_page.wait_for_timeout(1500)
@@ -273,6 +519,8 @@ async def main():
                                 name_elem = await detail_page.query_selector('h1')
                                 if name_elem:
                                     name = await name_elem.inner_text()
+                                    
+                        print(f"\n  [Google Maps] | {'Name'.ljust(11)} | {name}")
                             
                         phones = []
                         phone_elems = await detail_page.query_selector_all('button[data-item-id^="phone:tel:"]')
@@ -283,6 +531,15 @@ async def main():
                                 if p_num and p_num not in phones:
                                     phones.append(p_num)
                         phone = " / ".join(phones)
+                        # Sanitize Phone (strip alphabets and clamp length)
+                        phone_clean = re.sub(r'[A-Za-z]', '', phone).strip()
+                        if len(phone_clean) > 30:
+                            phone_clean = phone_clean[:30]
+                        # Ensure standard format
+                        if phone_clean and not phone_clean.startswith('+'):
+                            phone_clean = '+' + phone_clean
+                        phone = phone_clean
+                        print(f"  [Google Maps] | {'Phone'.ljust(11)} | {phone}")
                                 
                         # Extract Ratings and Reviews
                         rating = ""
@@ -297,44 +554,139 @@ async def main():
                             if num_reviews_text:
                                 num_reviews = num_reviews_text.replace("reviews", "").replace("review", "").replace("(", "").replace(")", "").strip()
                                 
-                        # Extract Timings
+                        print(f"  [Google Maps] | {'Rating'.ljust(11)} | {rating} ({num_reviews} Reviews)")
+                                
+                        # Extract Day-Wise Timings
                         timings = ""
-                        timings_elem = await detail_page.query_selector('.ZDu9vd')
-                        if timings_elem:
-                            timings = (await timings_elem.inner_text()).replace('\n', ' ').strip()
+                        try:
+                            # Try to find and click the dropdown (Google Maps updated DOM: removed data-item-id=schedule)
+                            dropdown = await detail_page.query_selector('[jsaction*="openhours"][aria-expanded="false"]')
+                            if not dropdown:
+                                dropdown = await detail_page.query_selector('[aria-label*="Hours"][aria-expanded="false"]')
+                                        
+                            if dropdown:
+                                await detail_page.bring_to_front()
+                                # Use physical mouse hover to force the exact nested sidebar container to scroll down
+                                await dropdown.hover(timeout=5000)
+                                await detail_page.wait_for_timeout(500)
+                                await dropdown.evaluate("node => node.style.border = '4px solid red'")
+                                await detail_page.wait_for_timeout(1000)
+                                # Execute a true synthetic mouse click
+                                await dropdown.click(timeout=5000)
+                                await detail_page.wait_for_timeout(4000)
+                                
+                            # Extract table
+                            table = await detail_page.query_selector('table.eKPi5e, table[class*="schedule"]')
+                            if not table:
+                                # Prevent it from accidentally grabbing the review ratings table
+                                table = await detail_page.query_selector('table:has-text("Mon")')
+                                if not table:
+                                    table = await detail_page.query_selector('table:has-text("Tue")')
+                                
+                            if table:
+                                rows = await table.query_selector_all('tr')
+                                timing_list = []
+                                for r in rows:
+                                    cols = await r.query_selector_all('td')
+                                    if len(cols) >= 2:
+                                        day = await cols[0].inner_text()
+                                        hours = await cols[1].inner_text()
+                                        day = day.replace('\u200f', '').replace('\u200e', '').strip()
+                                        hours = hours.replace('\u200f', '').replace('\u200e', '').replace('\n', ', ').strip()
+                                        timing_list.append(f"{day}: {hours}")
+                                if timing_list:
+                                    timings = " | ".join(timing_list)
+                        except Exception:
+                            pass
+                            
+                        # Ultimate JavaScript Fallback if table fails (Bypasses all Playwright selector quirks)
                         if not timings:
-                            alt_timing = await detail_page.query_selector('[data-item-id*="schedule"]')
-                            if alt_timing:
-                                timings = (await alt_timing.inner_text()).replace('\n', ' ').strip()
-                                if not timings:
-                                    timings = await alt_timing.get_attribute('aria-label') or ""
+                            try:
+                                timings = await detail_page.evaluate('''() => {
+                                    let elems = document.querySelectorAll('[aria-label]');
+                                    for (let e of elems) {
+                                        let lbl = e.getAttribute('aria-label');
+                                        if (lbl && lbl.includes('Monday') && lbl.includes('Friday') && lbl.includes('Sunday')) {
+                                            return lbl;
+                                        }
+                                        if (lbl && lbl.startsWith('Hours:')) {
+                                            return lbl;
+                                        }
+                                    }
+                                    let txtElems = document.querySelectorAll('.ZDu9vd, [data-item-id*="schedule"], [aria-label*="Hours"]');
+                                    for (let e of txtElems) {
+                                        let txt = e.innerText;
+                                        if (txt && (txt.includes('Mon') || txt.includes('Sun') || txt.includes('24 hours'))) {
+                                            return txt.replace(/\\n/g, ' | ').trim();
+                                        }
+                                    }
+                                    return "";
+                                }''')
+                            except Exception:
+                                pass
+                        
+                        if timings:
+                            timings = re.sub(r'[^\x00-\x7F]+', ' - ', timings).strip()
+                        print(f"  [Google Maps] | {'Timings'.ljust(11)} | {timings[:100]}..." if len(timings)>100 else f"  [Google Maps] | {'Timings'.ljust(11)} | {timings}")
                             
                         website = ""
                         website_elem = await detail_page.query_selector('a[data-item-id="authority"]')
                         if website_elem:
                             website = await website_elem.get_attribute('href')
+                        print(f"  [Google Maps] | {'Website'.ljust(11)} | {website}")
                             
                         address = ""
                         addr_elem = await detail_page.query_selector('[data-item-id="address"] .Io6YTe, [data-item-id="address"]')
                         if addr_elem:
                             address = (await addr_elem.inner_text()).strip()
+                            address = address.encode('ascii', 'ignore').decode('ascii').strip().lstrip(', ')
+                        print(f"  [Google Maps] | {'Address'.ljust(11)} | {address}")
                             
-                        # Extract State by parsing the entire body text of the maps listing
+                        # Extract City and State dynamically from physical US Address
+                        city_found = city.title().strip()
                         state_found = "State"
-                        try:
-                            body_text = await detail_page.inner_text('body', timeout=2000)
-                            for s in INDIAN_STATES:
-                                if re.search(r'\b' + re.escape(s) + r'\b', body_text, re.IGNORECASE):
-                                    state_found = s
-                                    break
-                        except Exception:
-                            pass
+                        if address:
+                            try:
+                                # Standard US Format: City, ST Zip
+                                match = re.search(r'([A-Za-z\s]+),\s*([A-Z]{2})\s+\d{5}', address)
+                                if match:
+                                    city_found = match.group(1).strip()
+                                    state_found = match.group(2).strip()
+                                else:
+                                    # Fallback: parse backwards from commas
+                                    parts = [p.strip() for p in address.split(',')]
+                                    if len(parts) >= 2:
+                                        sz_match = re.search(r'([A-Z]{2})\s+\d{5}', parts[-1])
+                                        if sz_match:
+                                            state_found = sz_match.group(1)
+                                            city_found = parts[-2]
+                            except Exception:
+                                pass
                                     
+                        # Extract socials directly from Maps DOM
+                        maps_socials = {
+                            "Facebook": set(), "Instagram": set(), "LinkedIn": set(),
+                            "X (Twitter)": set(), "YouTube": set(), "TikTok": set(),
+                        }
+                        maps_links = await detail_page.query_selector_all('a[href]')
+                        for link in maps_links:
+                            href = await link.get_attribute('href')
+                            if href:
+                                hl = href.lower()
+                                if 'facebook.com' in hl: maps_socials["Facebook"].add(href)
+                                elif 'instagram.com' in hl: maps_socials["Instagram"].add(href)
+                                elif 'linkedin.com' in hl: maps_socials["LinkedIn"].add(href)
+                                elif 'twitter.com' in hl or 'x.com' in hl: maps_socials["X (Twitter)"].add(href)
+                                elif 'youtube.com' in hl: maps_socials["YouTube"].add(href)
+                                elif 'tiktok.com' in hl: maps_socials["TikTok"].add(href)
+                                
                         # Construct the dynamic City/State/Locality string
-                        city_state_loc = f"{city.title()}/{state_found}/{clean_loc}"
+                        city_state_loc = f"{city_found}/{state_found}/{clean_loc}"
                             
-                        website_data = await crawl_website(website)
+                        website_data = await crawl_website(website, context, maps_socials)
                         
+                        # Priority Level is strictly reserved for a secondary AI research agent.
+                        # Do not populate.
                         lead_row = {col: "" for col in COLUMNS}
                         lead_row["Client ID"] = client_id_counter
                         lead_row["Date Added"] = today_formatted
@@ -345,21 +697,41 @@ async def main():
                         lead_row["Email"] = website_data["Email"]
                         lead_row["Instagram"] = website_data["Instagram"]
                         lead_row["LinkedIn"] = website_data["LinkedIn"]
+                        lead_row["Facebook"] = website_data["Facebook"]
+                        lead_row["X (Twitter)"] = website_data["X (Twitter)"]
+                        lead_row["YouTube"] = website_data["YouTube"]
+                        lead_row["TikTok"] = website_data["TikTok"]
                         lead_row["Ratings"] = rating
                         lead_row["Number Of Reviews"] = num_reviews
                         lead_row["Timings"] = timings
                         lead_row["Address"] = address.replace('\n', ', ') if address else ""
                         lead_row["Maps URL"] = url
-                        lead_row["Website URL"] = website
+                        
+                        # BI Columns (Priority Level, Interested Services, Notes) are reserved for a secondary AI.
+                        # They will remain blank in this pipeline.
+                        # Root Website URL
+                        import urllib.parse
+                        root_web = ""
+                        if website:
+                            try:
+                                wp = urllib.parse.urlparse(website)
+                                root_web = f"{wp.scheme}://{wp.netloc}/"
+                            except Exception:
+                                root_web = website
+                        lead_row["Website URL"] = root_web
                         
                         leads.append(lead_row)
+                        import json
+                        print(f"\n[DATA EXTRACTED] --------------------------------------")
+                        print(json.dumps(lead_row, indent=4))
+                        print(f"-------------------------------------------------------\n")
                         print(f"[SUCCESS] Client ID #{client_id_counter}: '{name}' parsed completely.")
                         
                         if gs_enabled:
                             try:
                                 row_data = [lead_row.get(col, "") for col in COLUMNS]
                                 target_row = client_id_counter + 1
-                                gs_worksheet.update(values=[row_data], range_name=f"A{target_row}")
+                                gs_worksheet.update(values=[row_data], range_name=f"A{target_row}", value_input_option="RAW")
                             except Exception as e:
                                 print(f"[ERROR] Failed to sync Client ID #{client_id_counter} to Google Sheets: {e}")
                                 
