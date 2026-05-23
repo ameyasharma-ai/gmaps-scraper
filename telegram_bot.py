@@ -7,7 +7,17 @@ from telegram.ext import Application, CommandHandler, ContextTypes
 # Replace this with the token from @BotFather
 BOT_TOKEN = "[REDACTED_TELEGRAM_BOT_TOKEN]"
 
+# State flags to prevent overlapping executions
+is_scraping_running = False
+is_fixer_running = False
+
 async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global is_scraping_running
+    
+    if is_scraping_running:
+        await update.message.reply_text("❌ A scraping job is already actively running! Please wait for it to finish or use /stop to terminate it before starting a new one.")
+        return
+        
     try:
         import shlex
         text = update.message.text.replace("/scrape", "").strip()
@@ -64,6 +74,8 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
             
     except Exception as e:
         await update.message.reply_text(f"❌ Failed to parse command: {e}")
+    finally:
+        is_scraping_running = False
 
 async def stop_scraper(update: Update, context: ContextTypes.DEFAULT_TYPE):
     with open("stop_scraper.flag", "w") as f:
@@ -213,6 +225,14 @@ async def missing_websites(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"❌ Failed to parse missing websites: {e}")
 
 async def fix_empty_website_urls(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global is_fixer_running
+    
+    if is_fixer_running:
+        await update.message.reply_text("❌ The AI Rescue Tool is already actively running! Please wait for it to finish before starting a new one.")
+        return
+        
+    is_fixer_running = True
+    
     await update.message.reply_text("🛠️ Launching the AI Rescue Tool! The script is currently scanning the internet and patching the live Google Sheet for missing websites. I will text you the final `.xlsx` file when it completes. This may take a few minutes...")
     
     import subprocess
@@ -236,7 +256,9 @@ async def fix_empty_website_urls(update: Update, context: ContextTypes.DEFAULT_T
         else:
             await update.message.reply_text(f"❌ The fixer script crashed!\n\nLogs: {stderr.decode()[:500]}")
     except Exception as e:
-        await update.message.reply_text(f"❌ Failed to launch fixer: {e}")
+        await update.message.reply_text(f"❌ Failed to run fixer: {e}")
+    finally:
+        is_fixer_running = False
 
 def main():
     if BOT_TOKEN == "YOUR_TELEGRAM_BOT_TOKEN_HERE":

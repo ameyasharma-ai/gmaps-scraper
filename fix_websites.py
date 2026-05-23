@@ -53,27 +53,57 @@ async def fix_websites():
                 await page.wait_for_timeout(6000) # Give React UI time to render
                 
                 website = ""
-                # A: Try standard authority
-                website_elem = await page.query_selector('a[data-item-id="authority"]')
-                if website_elem:
-                    website = await website_elem.get_attribute('href')
-                    
-                # B: Try robust fallback
-                if not website:
-                    web_elems = await page.query_selector_all("[aria-label*='Website'], [aria-label*='website'], [data-item-id*='authority']")
-                    for w in web_elems:
-                        href = await w.get_attribute("href")
-                        if href and "google.com" not in href:
-                            website = href
-                            break
+                # MAXIMUM SECURITY WEBSITE EXTRACTION: 3-loop polling over ~4.5 seconds to bypass React hydration
+                for _ in range(3):
+                    try:
+                        # Trick 1: Playwright Native Wait
+                        try:
+                            w_elem = await page.wait_for_selector('a[data-item-id="authority"], a[data-item-id*="action:"], a[data-item-id*="menu"]', timeout=1500)
+                            if w_elem:
+                                href = await w_elem.get_attribute('href')
+                                if href and "google.com" not in href:
+                                    website = href
+                                    break
+                        except Exception:
+                            pass
                             
-                # C: Menu / Reservation fallback
-                if not website:
-                    fallback_elem = await page.query_selector('a[data-item-id="menu"], a[data-item-id="action:link"]')
-                    if fallback_elem:
-                        f_href = await fallback_elem.get_attribute('href')
-                        if f_href and 'google.com' not in f_href:
-                            website = f_href
+                        # Trick 2: Javascript DOM Extraction
+                        if not website:
+                            website = await page.evaluate('''() => {
+                                let anchors = Array.from(document.querySelectorAll("a"));
+                                let exact = anchors.find(a => a.getAttribute("data-item-id") === "authority");
+                                if (exact && exact.href && !exact.href.includes("google.com")) return exact.href;
+                                let fuzzy = anchors.find(a => {
+                                    let aria = a.getAttribute("aria-label") || "";
+                                    let did = a.getAttribute("data-item-id") || "";
+                                    return (aria.toLowerCase().includes("website") || did.includes("authority")) && a.href && !a.href.includes("google.com");
+                                });
+                                if (fuzzy) return fuzzy.href;
+                                let fallback = anchors.find(a => {
+                                    let did = a.getAttribute("data-item-id") || "";
+                                    return (did.includes("menu") || did.includes("action:")) && a.href && !a.href.includes("google.com");
+                                });
+                                if (fallback) return fallback.href;
+                                return "";
+                            }''')
+                            if website: break
+                            
+                        # Trick 3: Brute Force Text Regex Locator
+                        if not website:
+                            try:
+                                w_text = await page.query_selector('a:has-text("Website"), a:has-text("website.com"), a[href^="http"]:not([href*="google.com"])')
+                                if w_text:
+                                    href = await w_text.get_attribute('href')
+                                    if href and "google.com" not in href:
+                                        website = href
+                                        break
+                            except Exception:
+                                pass
+                        
+                    except Exception:
+                        pass
+                    
+                    await page.wait_for_timeout(1000)
                             
                 if website:
                     print(f"  [SUCCESS] Website Rescued: {website}")

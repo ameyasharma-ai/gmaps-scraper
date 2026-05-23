@@ -845,7 +845,13 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                     # Limit to top ~120 substantial reviews to save tokens and context
                                     review_block = "\n---\n".join(extracted_reviews[:120])
                                     print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Extracted {len(extracted_reviews[:120])} structured reviews.")
-                                    print(f"\n[DEBUG] --- PAYLOAD SENT TO LLM ---\n{review_block}\n-----------------------------------\n")
+                                    
+                                    try:
+                                        safe_payload = review_block.encode('ascii', 'replace').decode('ascii')
+                                        print(f"\n[DEBUG] --- PAYLOAD SENT TO LLM ---\n{safe_payload}\n-----------------------------------\n")
+                                    except Exception:
+                                        pass
+                                        
                                     print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Generating LLM outreach analysis...")
                                     
                                     if os.path.exists("stop_scraper.flag"):
@@ -858,13 +864,18 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                         print(f"\n[DEBUG] --- LLM RESPONSE ---\n{safe_overview}\n----------------------------\n")
                                         print(f"  [Google Maps] | {'Overview'.ljust(11)} | {safe_overview[:100]}...")
                                         
-                                # Click back to "Overview" tab so the rest of the extraction (Timings, Address, etc.) works
-                                overview_tab = await detail_page.query_selector('button[aria-label*="Overview"], button:has-text("Overview")')
-                                if overview_tab and await overview_tab.is_visible():
-                                    await overview_tab.click(timeout=5000)
-                                    await detail_page.wait_for_timeout(2000)
+                                        
                         except Exception as e:
                             print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Failed to extract reviews: {e}")
+                        finally:
+                            # GUARANTEED execution: Click back to "Overview" tab so the rest of the extraction works
+                            try:
+                                overview_tab = await detail_page.query_selector('button[aria-label*="Overview"], button:has-text("Overview")')
+                                if overview_tab:
+                                    await overview_tab.click(timeout=5000)
+                                    await detail_page.wait_for_timeout(2000)
+                            except Exception:
+                                pass
                             
                         # Combine the rating with the AI overview
                         if overview_text and rating:
@@ -980,37 +991,80 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             pass
                             
                         website = ""
-                        website_elem = await detail_page.query_selector('a[data-item-id="authority"]')
-                        if website_elem:
-                            website = await website_elem.get_attribute('href')
-                            
-                        # Robust Fallback for Website extraction
-                        if not website:
+                        # MAXIMUM SECURITY WEBSITE EXTRACTION: 3-loop polling over ~4.5 seconds to bypass React hydration
+                        for _ in range(3):
                             try:
-                                web_elems = await detail_page.query_selector_all("[aria-label*='Website'], [aria-label*='website'], [data-item-id*='authority']")
-                                for w in web_elems:
-                                    href = await w.get_attribute("href")
-                                    if href and "google.com" not in href:
-                                        website = href
-                                        break
+                                # Trick 1: Playwright Native Wait (hooks into rendering engine)
+                                try:
+                                    w_elem = await detail_page.wait_for_selector('a[data-item-id="authority"], a[data-item-id*="action:"], a[data-item-id*="menu"]', timeout=1500)
+                                    if w_elem:
+                                        href = await w_elem.get_attribute('href')
+                                        if href and "google.com" not in href:
+                                            website = href
+                                            break
+                                except Exception:
+                                    pass
+                                    
+                                # Trick 2: Javascript DOM Extraction (searches memory instantly)
+                                if not website:
+                                    website = await detail_page.evaluate('''() => {
+                                        let anchors = Array.from(document.querySelectorAll("a"));
+                                        let exact = anchors.find(a => a.getAttribute("data-item-id") === "authority");
+                                        if (exact && exact.href && !exact.href.includes("google.com")) return exact.href;
+                                        let fuzzy = anchors.find(a => {
+                                            let aria = a.getAttribute("aria-label") || "";
+                                            let did = a.getAttribute("data-item-id") || "";
+                                            return (aria.toLowerCase().includes("website") || did.includes("authority")) && a.href && !a.href.includes("google.com");
+                                        });
+                                        if (fuzzy) return fuzzy.href;
+                                        let fallback = anchors.find(a => {
+                                            let did = a.getAttribute("data-item-id") || "";
+                                            return (did.includes("menu") || did.includes("action:")) && a.href && !a.href.includes("google.com");
+                                        });
+                                        if (fallback) return fallback.href;
+                                        return "";
+                                    }''')
+                                    if website: break
+                                    
+                                # Trick 3: Brute Force Text Regex Locator
+                                if not website:
+                                    try:
+                                        w_text = await detail_page.query_selector('a:has-text("Website"), a:has-text("website.com"), a[href^="http"]:not([href*="google.com"])')
+                                        if w_text:
+                                            href = await w_text.get_attribute('href')
+                                            if href and "google.com" not in href:
+                                                website = href
+                                                break
+                                    except Exception:
+                                        pass
+                                
                             except Exception:
                                 pass
-                                
-                        if not website:
-                            # Fallback: Extract from 'Menu' or 'Reservations' link if primary website is missing
-                            fallback_elem = await detail_page.query_selector('a[data-item-id="menu"], a[data-item-id="action:link"]')
-                            if fallback_elem:
-                                f_href = await fallback_elem.get_attribute('href')
-                                if f_href and 'google.com' not in f_href:
-                                    website = f_href
-                                    
-                        print(f"  [Google Maps] | {'Website'.ljust(11)} | {website}")
+                            
+                            # If not found, wait 1 second for React to paint and retry
+                            await detail_page.wait_for_timeout(1000)
+                            
+                        print(f"  [Google Maps] | {'Website'.ljust(11)} | {website if website else 'Not Found'}")
                             
                         address = ""
-                        addr_elem = await detail_page.query_selector('[data-item-id="address"] .Io6YTe, [data-item-id="address"]')
-                        if addr_elem:
-                            address = (await addr_elem.inner_text()).strip()
-                            address = address.encode('ascii', 'ignore').decode('ascii').strip().lstrip(', ')
+                        try:
+                            # Use wait_for_selector to give React UI time to paint
+                            addr_elem = await detail_page.wait_for_selector('[data-item-id="address"]', timeout=3000)
+                            if addr_elem:
+                                address = (await addr_elem.inner_text()).strip()
+                                address = address.encode('ascii', 'ignore').decode('ascii').strip().lstrip(', ')
+                        except Exception:
+                            pass
+                            
+                        if not address:
+                            try:
+                                fallback = await detail_page.query_selector('button[aria-label*="Address"]')
+                                if fallback:
+                                    address = await fallback.get_attribute('aria-label')
+                                    if address:
+                                        address = address.replace("Address: ", "").encode('ascii', 'ignore').decode('ascii').strip().lstrip(', ')
+                            except Exception:
+                                pass
                         print(f"  [Google Maps] | {'Address'.ljust(11)} | {address}")
                             
                         # Extract City and State dynamically from physical US Address
@@ -1022,7 +1076,7 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             is_robust = False
                             try:
                                 # Standard US Format: City, ST Zip
-                                match = re.search(r'(.*?),\s*([A-Za-z\s]+),\s*([A-Z]{2})\s+\d{5}', address)
+                                match = re.search(r'([\s\S]*?),\s*([A-Za-z\s]+),\s*([A-Z]{2})\s+\d{5}', address)
                                 if match:
                                     loc_found = match.group(1).strip()
                                     city_found = match.group(2).strip()
