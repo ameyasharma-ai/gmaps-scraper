@@ -13,8 +13,17 @@ def main():
     
     args = parser.parse_args()
     
+    import os
+    if os.path.exists("stop_scraper.flag"):
+        os.remove("stop_scraper.flag")
+        
     leads_extracted = 0
     while leads_extracted < args.target:
+        import os
+        if os.path.exists("stop_scraper.flag"):
+            print("\n[SHUTDOWN] Stop flag detected! Terminating memory loop cleanly.")
+            break
+            
         chunk = min(args.chunk_size, args.target - leads_extracted)
         print(f"\n[MEMORY SAFE RUNNER] Launching Chromium (Targeting {chunk} new leads. Total extracted so far: {leads_extracted}/{args.target})")
         

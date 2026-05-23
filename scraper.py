@@ -583,6 +583,11 @@ async def main(search_query, locality, city, num_of_leads):
         empty_scroll_count = 0
         
         while len(leads) < num_of_leads and not end_reached:
+            import os
+            if os.path.exists("stop_scraper.flag"):
+                print("\n[SHUTDOWN] Stop flag detected! Terminating extraction cleanly and compiling Excel...")
+                break
+                
             # First, check if the end marker is visible at the current scroll position
             # Sometimes it's loaded without scrolling much
             end_marker = await page.query_selector('span:has-text("You\'ve reached the end of the list.")')

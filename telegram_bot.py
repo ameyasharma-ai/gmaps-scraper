@@ -49,20 +49,29 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
         stdout, stderr = await process.communicate()
         
-        if process.returncode == 0:
+        if process.returncode == 0 or os.path.exists("stop_scraper.flag"):
             if os.path.exists("google_maps_leads.xlsx"):
                 await update.message.reply_document(
                     document=open("google_maps_leads.xlsx", "rb"), 
-                    caption=f"✅ Job Complete! Successfully extracted {target} leads from {city}."
+                    caption=f"✅ Job Complete! Successfully extracted leads from {city}."
                 )
             else:
                 await update.message.reply_text("✅ Job Complete, but no Excel file was found.")
+            
+            # Clean up the flag if it was used
+            if os.path.exists("stop_scraper.flag"):
+                os.remove("stop_scraper.flag")
         else:
             error_log = stderr.decode('utf-8')[:500] if stderr else "Unknown Fatal Error"
             await update.message.reply_text(f"❌ CRITICAL ERROR! The supervisor script crashed permanently.\n\nLogs:\n{error_log}")
             
     except Exception as e:
         await update.message.reply_text(f"❌ Failed to parse command: {e}")
+
+async def stop_scraper(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    with open("stop_scraper.flag", "w") as f:
+        f.write("stop")
+    await update.message.reply_text("🛑 Shutdown Signal Sent! The scraper will cleanly save all data, pack up the browser, and exit. Please wait a few seconds for the final Excel file.")
 
 def main():
     if BOT_TOKEN == "YOUR_TELEGRAM_BOT_TOKEN_HERE":
@@ -71,6 +80,7 @@ def main():
         
     app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("scrape", scrape))
+    app.add_handler(CommandHandler("stop", stop_scraper))
     
     print("🤖 Telegram Bot is online and listening!")
     print("Send a message to your bot on your phone to start scraping.")
