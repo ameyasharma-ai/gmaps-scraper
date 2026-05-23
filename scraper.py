@@ -63,12 +63,6 @@ async def extract_city_state_llm(address):
     return "Failed to extract", "Failed to extract", "Failed to extract", "Failed to extract"
 
 # --- CONFIGURATION VARIABLES ---
-search_query = "restaurants"
-locality = "in USA"
-city = "Texas"
-num_of_leads = 2
-client_id_start = 1
-
 SPREADSHEET_NAME = "Google Maps Leads"
 WORKSHEET_NAME = "Sheet1"
 SERVICE_ACCOUNT_FILE = "service_account.json"
@@ -388,7 +382,7 @@ def format_socials(results):
     return formatted
 
 
-async def main():
+async def main(search_query, locality, city, num_of_leads):
     industry = clean_industry(search_query, locality, city)
     now = datetime.datetime.now()
     today_formatted = f"{now.month}/{now.day}/{now.strftime('%y')}"
@@ -440,19 +434,17 @@ async def main():
                 ]
             })
 
+        # Fetch historical data to find the next empty row automatically
+        all_records = gs_worksheet.get_all_values()
         
-        # Check for existing data to prevent accidental overwriting
+        # Calculate next Client ID dynamically
+        # Header is row 1. If 10 leads exist, len(all_records) is 11. 
+        # Next target row is 12. Next Client ID is 11.
+        client_id_start = len(all_records)
         target_row = client_id_start + 1
-        existing_cell = gs_worksheet.acell(f"A{target_row}").value
-        if existing_cell:
-            print(f"\n[CRITICAL WARNING] Row {target_row} already contains data in 'Client ID' column: '{existing_cell}'.")
-            print("Aborting script to prevent overwriting your Google Sheets data. Please increment 'client_id_start'.\n")
-            sys.exit(1)
-            
         # Global deduplication setup
         seen_leads = set()
         print("[INFO] Fetching historical data for deduplication...")
-        all_records = gs_worksheet.get_all_values()
         if len(all_records) > 1:
             headers = all_records[0]
             try:
@@ -462,6 +454,50 @@ async def main():
                     if len(row) > max(name_idx, url_idx):
                         seen_leads.add((row[name_idx].strip(), row[url_idx].strip()))
                 print(f"[INFO] Deduplication active: Loaded {len(seen_leads)} unique historical leads.")
+                
+                # --- SELF-HEALING CRM SYNC ---
+                try:
+                    client_id_idx = headers.index("Client ID")
+                    existing_ids = []
+                    for row in all_records[1:]:
+                        if len(row) > client_id_idx and str(row[client_id_idx]).strip().isdigit():
+                            existing_ids.append(int(str(row[client_id_idx]).strip()))
+                    
+                    if existing_ids:
+                        max_id = max(existing_ids)
+                        expected_ids = set(range(1, max_id + 1))
+                        missing_ids = expected_ids - set(existing_ids)
+                        
+                        if missing_ids:
+                            print(f"[SELF-HEALING] Detected {len(missing_ids)} missing leads in Google Sheets (IDs: {sorted(list(missing_ids))[:10]}{'...' if len(missing_ids)>10 else ''}). Attempting local recovery...")
+                            try:
+                                import pandas as pd
+                                import time
+                                local_df = pd.read_excel('google_maps_leads.xlsx')
+                                
+                                patched = 0
+                                for mid in sorted(list(missing_ids)):
+                                    matching_rows = local_df[local_df['Client ID'] == mid]
+                                    if not matching_rows.empty:
+                                        lead_row = matching_rows.iloc[0]
+                                        row_data = lead_row.fillna('').astype(str).tolist()
+                                        target_patch_row = mid + 1
+                                        
+                                        print(f"  -> Patching Client ID {mid} from local Excel into Google Sheets row A{target_patch_row}...")
+                                        gs_worksheet.update(values=[row_data], range_name=f"A{target_patch_row}", value_input_option="RAW")
+                                        time.sleep(2)  # Prevent rate limits during rapid patching
+                                        patched += 1
+                                    else:
+                                        print(f"  -> Client ID {mid} not found in local Excel either.")
+                                        
+                                print(f"[SELF-HEALING] Successfully recovered {patched} missing leads back into the live CRM!")
+                            except Exception as e:
+                                print(f"[SELF-HEALING] Local recovery failed: {e}")
+                except Exception as e:
+                    print(f"[WARNING] Self-Healing Sync error: {e}")
+                # -----------------------------
+                
+                print(f"[INFO] Auto-detected next Client ID: {client_id_start} (Target Row: {target_row})")
             except ValueError:
                 print("[WARNING] Could not map columns for deduplication. Headers might be missing.")
             
@@ -550,15 +586,16 @@ async def main():
                     
                 scraped_urls.add(url)
                 
+                safe_name_attr = name_attr.encode('ascii', 'replace').decode('ascii')
                 # Fast Deduplication Check (Name + Maps URL)
                 if (name_attr.strip(), url.strip()) in seen_leads:
-                    print(f"[SKIP] Duplicate detected: '{name_attr}'. Already in database. Skipping...")
+                    print(f"[SKIP] Duplicate detected: '{safe_name_attr}'. Already in database. Skipping...")
                     continue
                     
                 seen_leads.add((name_attr.strip(), url.strip()))
                 
                 print(f"\n=======================================================")
-                print(f"[{len(leads) + 1}/{num_of_leads}] ANALYZING LEAD: {name_attr}")
+                print(f"[{len(leads) + 1}/{num_of_leads}] ANALYZING LEAD: {safe_name_attr}")
                 print(f"=======================================================")
                 
                 # Open details in a new tab to preserve the search list state perfectly
@@ -583,7 +620,8 @@ async def main():
                                 if name_elem:
                                     name = await name_elem.inner_text()
                                     
-                        print(f"\n  [Google Maps] | {'Name'.ljust(11)} | {name}")
+                        safe_name = name.encode('ascii', 'replace').decode('ascii')
+                        print(f"\n  [Google Maps] | {'Name'.ljust(11)} | {safe_name}")
                             
                         phones = []
                         phone_elems = await detail_page.query_selector_all('button[data-item-id^="phone:tel:"]')
@@ -838,16 +876,24 @@ async def main():
                         print(f"\n[DATA EXTRACTED] --------------------------------------")
                         print(json.dumps(lead_row, indent=4))
                         print(f"-------------------------------------------------------\n")
-                        print(f"[SUCCESS] Client ID #{client_id_counter}: '{name}' parsed completely.")
+                        safe_name_success = name.encode('ascii', 'replace').decode('ascii')
+                        print(f"[SUCCESS] Client ID #{client_id_counter}: '{safe_name_success}' parsed completely.")
                         
                         if gs_enabled:
-                            try:
-                                row_data = [lead_row.get(col, "") for col in COLUMNS]
-                                target_row = client_id_counter + 1
-                                gs_worksheet.update(values=[row_data], range_name=f"A{target_row}", value_input_option="RAW")
-                            except Exception as e:
-                                print(f"[ERROR] Failed to sync Client ID #{client_id_counter} to Google Sheets: {e}")
-                                
+                            for attempt in range(3):
+                                try:
+                                    row_data = [lead_row.get(col, "") for col in COLUMNS]
+                                    target_row = client_id_counter + 1
+                                    gs_worksheet.update(values=[row_data], range_name=f"A{target_row}", value_input_option="RAW")
+                                    break
+                                except Exception as e:
+                                    if attempt == 2:
+                                        print(f"[ERROR] Failed to sync Client ID #{client_id_counter} to Google Sheets after 3 attempts: {e}")
+                                    else:
+                                        print(f"[WARNING] Google Sheets sync failed for Client ID #{client_id_counter}. Retrying... ({e})")
+                                        import time
+                                        time.sleep(5)
+                                        
                         client_id_counter += 1
                         
                     except Exception as e:
@@ -902,4 +948,12 @@ async def main():
         print(f"\nTarget requested: {num_of_leads} | Actual leads fetched: {len(leads)}. Target reached. File safely saved.")
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    import argparse
+    parser = argparse.ArgumentParser(description="Google Maps Leads Scraper")
+    parser.add_argument("--query", type=str, default="restaurants", help="Search query (e.g., 'restaurants')")
+    parser.add_argument("--locality", type=str, default="in USA", help="Locality/Area (e.g., 'in USA')")
+    parser.add_argument("--city", type=str, default="Los Angeles", help="City or specific location")
+    parser.add_argument("--leads", type=int, default=1500, help="Number of leads to extract")
+    
+    args = parser.parse_args()
+    asyncio.run(main(args.query, args.locality, args.city, args.leads))
