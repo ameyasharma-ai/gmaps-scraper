@@ -9,6 +9,7 @@ import aiohttp
 from bs4 import BeautifulSoup
 import os
 from dotenv import load_dotenv
+import time
 
 load_dotenv()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
@@ -61,6 +62,49 @@ async def extract_city_state_llm(address):
                 pass
                 
     return "Failed to extract", "Failed to extract", "Failed to extract", "Failed to extract"
+
+async def generate_review_overview(reviews_text):
+    if not reviews_text or len(reviews_text) < 10:
+        return ""
+        
+    models = [
+        "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+        "nousresearch/hermes-3-llama-3.1-405b:free",
+        "qwen/qwen3-coder:free",
+        "nvidia/nemotron-nano-9b-v2:free",
+        "liquid/lfm-2.5-1.2b-instruct:free",
+        "tencent/hy3-preview:free",
+        "openai/gpt-oss-120b:free"
+    ]
+    
+    prompt = f"Analyze these structured reviews for a business on Google Maps:\n\n{reviews_text}\n\nIdentify high-value pain points and common praises. Draft a highly insightful 2-4 sentence overview tailored to help an outreach agent formulate a compelling pitch to fix their issues. Do not mention that you are an AI or that you are summarizing reviews. Just provide the summary directly."
+    
+    headers = {
+        "Authorization": f"Bearer {OPENROUTER_API_KEY}",
+        "Content-Type": "application/json"
+    }
+    
+    async with aiohttp.ClientSession() as session:
+        for model in models:
+            payload = {
+                "model": model,
+                "messages": [{"role": "user", "content": prompt}]
+            }
+            try:
+                async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=20) as response:
+                    if response.status == 200:
+                        data = await response.json()
+                        if "choices" in data and len(data["choices"]) > 0:
+                            content = data["choices"][0]["message"]["content"].strip()
+                            # Clean out any quotes
+                            content = content.replace('"', '').replace('\n', ' ')
+                            return content
+                    elif response.status == 429:
+                        await asyncio.sleep(2)
+            except Exception:
+                pass
+                
+    return ""
 
 # --- CONFIGURATION VARIABLES ---
 SPREADSHEET_NAME = "Google Maps Leads"
@@ -471,8 +515,6 @@ async def main(search_query, locality, city, num_of_leads):
                         if missing_ids:
                             print(f"[SELF-HEALING] Detected {len(missing_ids)} missing leads in Google Sheets (IDs: {sorted(list(missing_ids))[:10]}{'...' if len(missing_ids)>10 else ''}). Attempting local recovery...")
                             try:
-                                import pandas as pd
-                                import time
                                 local_df = pd.read_excel('google_maps_leads.xlsx')
                                 
                                 patched = 0
@@ -510,9 +552,17 @@ async def main(search_query, locality, city, num_of_leads):
         
     
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False, args=['--window-size=1920,1080'])
-        context = await browser.new_context(viewport={'width': 1920, 'height': 1080})
-        page = await context.new_page()
+        import os
+        user_data_dir = os.path.join(os.getcwd(), 'playwright_auth')
+        context = await p.chromium.launch_persistent_context(
+            user_data_dir,
+            headless=False,
+            channel="chrome",
+            args=['--window-size=1920,1080', '--disable-blink-features=AutomationControlled'],
+            viewport={'width': 1920, 'height': 1080}
+        )
+        pages = context.pages
+        page = pages[0] if pages else await context.new_page()
         await Stealth().apply_stealth_async(page)
         
         full_query = f"{search_query} {locality} {city}".strip()
@@ -524,7 +574,7 @@ async def main(search_query, locality, city, num_of_leads):
             await page.wait_for_selector(feed_selector, timeout=15000)
         except Exception:
             print("Could not find the feed container. Exiting.")
-            await browser.close()
+            await context.close()
             return
             
         scraped_urls = set()
@@ -657,6 +707,125 @@ async def main(search_query, locality, city, num_of_leads):
                                 
                         print(f"  [Google Maps] | {'Rating'.ljust(11)} | {rating} ({num_reviews} Reviews)")
                                 
+                        # --- EXTRACT REVIEWS & GENERATE LLM SUMMARY ---
+                        overview_text = ""
+                        try:
+                            # 1. Look for the "Reviews" tab button
+                            reviews_tab = await detail_page.query_selector('button[aria-label*="Reviews"], button:has-text("Reviews")')
+                            if reviews_tab and await reviews_tab.is_visible():
+                                await reviews_tab.click(timeout=5000)
+                                await detail_page.wait_for_timeout(3000)
+                                
+                                # --- EXTRACT REVIEW CHART BREAKDOWN ---
+                                try:
+                                    chart_rows = await detail_page.query_selector_all('tr[aria-label*="stars"], tr[aria-label*="star"]')
+                                    breakdown_parts = []
+                                    for row in chart_rows:
+                                        aria = await row.get_attribute('aria-label')
+                                        if aria:
+                                            # e.g. "1,532 reviews for 5 stars" or "1 review for 1 star"
+                                            star_match = re.search(r'(\d+)\s+star', aria, re.IGNORECASE)
+                                            count_match = re.search(r'([\d,]+)\s+review', aria, re.IGNORECASE)
+                                            if star_match and count_match:
+                                                star_val = star_match.group(1)
+                                                count_val = count_match.group(1)
+                                                breakdown_parts.append((int(star_val), f"{star_val} Stars: {count_val}"))
+                                                
+                                    if breakdown_parts:
+                                        breakdown_parts.sort(key=lambda x: x[0], reverse=True)
+                                        formatted_parts = [p[1] for p in breakdown_parts]
+                                        num_reviews = f"Total: {num_reviews} (" + " | ".join(formatted_parts) + ")"
+                                        print(f"  [Google Maps] | {'Breakdown'.ljust(11)} | {num_reviews}")
+                                except Exception as e:
+                                    print(f"  [Google Maps] | {'Breakdown'.ljust(11)} | Failed to extract chart: {e}")
+                                    
+                                # Deep Scroll for Reviews (Safety Cap: ~120 reviews)
+                                last_count = 0
+                                same_count = 0
+                                print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Deep scrolling to extract maximum reviews...")
+                                for _ in range(25): # 25 scrolls
+                                    await detail_page.keyboard.press("PageDown")
+                                    await detail_page.wait_for_timeout(600)
+                                    await detail_page.keyboard.press("PageDown")
+                                    await detail_page.wait_for_timeout(800)
+                                    
+                                    # Check progress
+                                    review_blocks = await detail_page.query_selector_all('div.jftiEf')
+                                    current_count = len(review_blocks)
+                                    if current_count == last_count:
+                                        same_count += 1
+                                        if same_count >= 3:
+                                            break # Hit the absolute bottom
+                                    else:
+                                        same_count = 0
+                                        last_count = current_count
+                                        
+                                    if current_count >= 120:
+                                        break # Safety cap hit
+                                        
+                                # Extract structured review data
+                                review_blocks = await detail_page.query_selector_all('div.jftiEf')
+                                extracted_reviews = []
+                                
+                                for block in review_blocks:
+                                    try:
+                                        # Extract Text
+                                        txt_elem = await block.query_selector('span.wiI7pd')
+                                        if not txt_elem:
+                                            continue
+                                        txt = (await txt_elem.inner_text()).strip()
+                                        if len(txt) < 15:
+                                            continue # Skip empty/tiny reviews
+                                            
+                                        # Extract Star Rating
+                                        star = "Unknown"
+                                        star_elem = await block.query_selector('span[aria-label*="star"]')
+                                        if star_elem:
+                                            aria = await star_elem.get_attribute('aria-label')
+                                            if aria:
+                                                star_match = re.search(r'(\d+)', aria)
+                                                if star_match:
+                                                    star = star_match.group(1)
+                                                    
+                                        extracted_reviews.append(f"[{star} Stars] \"{txt}\"")
+                                    except Exception:
+                                        pass
+                                        
+                                if not extracted_reviews:
+                                    # Ultimate Fallback if DOM changed: just grab texts
+                                    fallback_spans = await detail_page.query_selector_all('span.wiI7pd')
+                                    for fs in fallback_spans:
+                                        txt = (await fs.inner_text()).strip()
+                                        if len(txt) > 15:
+                                            extracted_reviews.append(f"[Unknown Stars] \"{txt}\"")
+                                            
+                                if extracted_reviews:
+                                    # Limit to top ~120 substantial reviews to save tokens and context
+                                    review_block = "\n---\n".join(extracted_reviews[:120])
+                                    print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Extracted {len(extracted_reviews[:120])} structured reviews.")
+                                    print(f"\n[DEBUG] --- PAYLOAD SENT TO LLM ---\n{review_block}\n-----------------------------------\n")
+                                    print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Generating LLM outreach analysis...")
+                                    
+                                    overview_text = await generate_review_overview(review_block)
+                                    if overview_text:
+                                        safe_overview = overview_text.encode('ascii', 'replace').decode('ascii')
+                                        print(f"\n[DEBUG] --- LLM RESPONSE ---\n{safe_overview}\n----------------------------\n")
+                                        print(f"  [Google Maps] | {'Overview'.ljust(11)} | {safe_overview[:100]}...")
+                                        
+                                # Click back to "Overview" tab so the rest of the extraction (Timings, Address, etc.) works
+                                overview_tab = await detail_page.query_selector('button[aria-label*="Overview"], button:has-text("Overview")')
+                                if overview_tab and await overview_tab.is_visible():
+                                    await overview_tab.click(timeout=5000)
+                                    await detail_page.wait_for_timeout(2000)
+                        except Exception as e:
+                            print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Failed to extract reviews: {e}")
+                            
+                        # Combine the rating with the AI overview
+                        if overview_text and rating:
+                            rating = f"{rating}, {overview_text}"
+                        elif overview_text:
+                            rating = overview_text
+                                
                         # Extract Day-Wise Timings
                         timings = ""
                         try:
@@ -768,6 +937,15 @@ async def main(search_query, locality, city, num_of_leads):
                         website_elem = await detail_page.query_selector('a[data-item-id="authority"]')
                         if website_elem:
                             website = await website_elem.get_attribute('href')
+                            
+                        if not website:
+                            # Fallback: Extract from 'Menu' or 'Reservations' link if primary website is missing
+                            fallback_elem = await detail_page.query_selector('a[data-item-id="menu"], a[data-item-id="action:link"]')
+                            if fallback_elem:
+                                f_href = await fallback_elem.get_attribute('href')
+                                if f_href and 'google.com' not in f_href:
+                                    website = f_href
+                                    
                         print(f"  [Google Maps] | {'Website'.ljust(11)} | {website}")
                             
                         address = ""
@@ -828,7 +1006,7 @@ async def main(search_query, locality, city, num_of_leads):
                                 
                         # Construct the dynamic City/State/Locality string
                         if city_found == "Failed to extract":
-                            city_state_loc = "Failed to extract"
+                            city_state_loc = address if address else "Unknown"
                         else:
                             # Format: Locality/City/State/Country
                             components = [loc_found, city_found, state_found, country_found]
@@ -914,7 +1092,7 @@ async def main(search_query, locality, city, num_of_leads):
                     pass
                 await page.wait_for_timeout(3000)
 
-        await browser.close()
+        await context.close()
         
     df = pd.DataFrame(leads, columns=COLUMNS)
     df.to_excel('google_maps_leads.xlsx', index=False)
