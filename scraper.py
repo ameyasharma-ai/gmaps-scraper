@@ -426,8 +426,17 @@ def format_socials(results):
     return formatted
 
 
-async def main(search_query, locality, city, num_of_leads):
+async def main(search_query, locality, city, num_of_leads, end_date="", end_time=""):
     industry = clean_industry(search_query, locality, city)
+    
+    import datetime
+    deadline = None
+    if end_date and end_time:
+        try:
+            deadline = datetime.datetime.strptime(f"{end_date} {end_time}", "%Y-%m-%d %H:%M")
+        except ValueError:
+            print("Invalid date/time format for deadline. Ignored.")
+            
     now = datetime.datetime.now()
     today_formatted = f"{now.month}/{now.day}/{now.strftime('%y')}"
     
@@ -636,6 +645,19 @@ async def main(search_query, locality, city, num_of_leads):
             empty_scroll_count = 0
 
             for name_attr, url in new_items:
+                if deadline and datetime.datetime.now() > deadline:
+                    print("\n[SHUTDOWN] Deadline reached! Terminating extraction cleanly...")
+                    num_of_leads = len(leads) # Force the loop to end and exit
+                    break
+                    
+                import os
+                if os.path.exists("target_update.txt"):
+                    try:
+                        with open("target_update.txt", "r") as f:
+                            num_of_leads = int(f.read().strip())
+                    except Exception:
+                        pass
+                        
                 if len(leads) >= num_of_leads:
                     break
                     
@@ -648,6 +670,18 @@ async def main(search_query, locality, city, num_of_leads):
                     continue
                     
                 seen_leads.add((name_attr.strip(), url.strip()))
+                
+                # Write live status to file for Telegram Bot
+                try:
+                    import json
+                    with open("status.json", "w") as f:
+                        json.dump({
+                            "current_lead": safe_name_attr,
+                            "leads_extracted": len(leads),
+                            "target": num_of_leads
+                        }, f)
+                except Exception:
+                    pass
                 
                 print(f"\n=======================================================")
                 print(f"[{len(leads) + 1}/{num_of_leads}] ANALYZING LEAD: {safe_name_attr}")
@@ -754,6 +788,9 @@ async def main(search_query, locality, city, num_of_leads):
                                     await detail_page.keyboard.press("PageDown")
                                     await detail_page.wait_for_timeout(800)
                                     
+                                    if os.path.exists("stop_scraper.flag"):
+                                        break
+                                    
                                     # Check progress
                                     review_blocks = await detail_page.query_selector_all('div.jftiEf')
                                     current_count = len(review_blocks)
@@ -811,6 +848,10 @@ async def main(search_query, locality, city, num_of_leads):
                                     print(f"\n[DEBUG] --- PAYLOAD SENT TO LLM ---\n{review_block}\n-----------------------------------\n")
                                     print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Generating LLM outreach analysis...")
                                     
+                                    if os.path.exists("stop_scraper.flag"):
+                                        print("\n[SHUTDOWN] Stop flag detected! Cancelling LLM API call...")
+                                        break
+                                        
                                     overview_text = await generate_review_overview(review_block)
                                     if overview_text:
                                         safe_overview = overview_text.encode('ascii', 'replace').decode('ascii')
@@ -943,6 +984,18 @@ async def main(search_query, locality, city, num_of_leads):
                         if website_elem:
                             website = await website_elem.get_attribute('href')
                             
+                        # Robust Fallback for Website extraction
+                        if not website:
+                            try:
+                                web_elems = await detail_page.query_selector_all("[aria-label*='Website'], [aria-label*='website'], [data-item-id*='authority']")
+                                for w in web_elems:
+                                    href = await w.get_attribute("href")
+                                    if href and "google.com" not in href:
+                                        website = href
+                                        break
+                            except Exception:
+                                pass
+                                
                         if not website:
                             # Fallback: Extract from 'Menu' or 'Reservations' link if primary website is missing
                             fallback_elem = await detail_page.query_selector('a[data-item-id="menu"], a[data-item-id="action:link"]')
@@ -1017,6 +1070,10 @@ async def main(search_query, locality, city, num_of_leads):
                             components = [loc_found, city_found, state_found, country_found]
                             city_state_loc = "/".join([c for c in components if c])
                             
+                        if os.path.exists("stop_scraper.flag"):
+                            print("\n[SHUTDOWN] Stop flag detected! Cancelling deep website crawl...")
+                            break
+                            
                         website_data = await crawl_website(website, context, maps_socials)
                         
                         # Priority Level is strictly reserved for a secondary AI research agent.
@@ -1028,6 +1085,7 @@ async def main(search_query, locality, city, num_of_leads):
                         lead_row["Industry/Niche"] = industry
                         lead_row["City/State"] = city_state_loc
                         lead_row["Phone/WhatsApp"] = phone
+                        lead_row["Website URL"] = website
                         lead_row["Email"] = website_data["Email"]
                         lead_row["Instagram"] = website_data["Instagram"]
                         lead_row["LinkedIn"] = website_data["LinkedIn"]
@@ -1096,12 +1154,16 @@ async def main(search_query, locality, city, num_of_leads):
                 except Exception:
                     pass
                 await page.wait_for_timeout(3000)
-
+                
         await context.close()
         
-    df = pd.DataFrame(leads, columns=COLUMNS)
-    df.to_excel('google_maps_leads.xlsx', index=False)
-    
+    # Save to Excel (Only current session data as per user workflow)
+    try:
+        df = pd.DataFrame(leads, columns=COLUMNS)
+        df.to_excel('google_maps_leads.xlsx', index=False)
+    except Exception as e:
+        print(f"[ERROR] Could not save to Excel: {e}")
+        
     # --- AUTO ADJUST COLUMN WIDTHS ---
     try:
         from openpyxl import load_workbook
@@ -1137,6 +1199,8 @@ if __name__ == "__main__":
     parser.add_argument("--locality", type=str, default="in USA", help="Locality/Area (e.g., 'in USA')")
     parser.add_argument("--city", type=str, default="Los Angeles", help="City or specific location")
     parser.add_argument("--leads", type=int, default=1500, help="Number of leads to extract")
+    parser.add_argument("--end_date", type=str, default="", help="Optional end date (YYYY-MM-DD)")
+    parser.add_argument("--end_time", type=str, default="", help="Optional end time (HH:MM) 24h format")
     
     args = parser.parse_args()
-    asyncio.run(main(args.query, args.locality, args.city, args.leads))
+    asyncio.run(main(args.query, args.locality, args.city, args.leads, args.end_date, args.end_time))

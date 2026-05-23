@@ -10,8 +10,18 @@ def main():
     parser.add_argument("--city", type=str, default="Los Angeles", help="City or specific location")
     parser.add_argument("--target", type=int, default=1500, help="Total target leads")
     parser.add_argument("--chunk_size", type=int, default=200, help="Number of leads before flushing memory")
+    parser.add_argument("--end_date", type=str, default="", help="Optional end date (YYYY-MM-DD)")
+    parser.add_argument("--end_time", type=str, default="", help="Optional end time (HH:MM) 24h format")
     
     args = parser.parse_args()
+    
+    import datetime
+    deadline = None
+    if args.end_date and args.end_time:
+        try:
+            deadline = datetime.datetime.strptime(f"{args.end_date} {args.end_time}", "%Y-%m-%d %H:%M")
+        except ValueError:
+            print("Invalid date/time format. Use YYYY-MM-DD and HH:MM")
     
     import os
     if os.path.exists("stop_scraper.flag"):
@@ -22,6 +32,23 @@ def main():
         import os
         if os.path.exists("stop_scraper.flag"):
             print("\n[SHUTDOWN] Stop flag detected! Terminating memory loop cleanly.")
+            break
+            
+        if os.path.exists("target_update.txt"):
+            try:
+                with open("target_update.txt", "r") as f:
+                    args.target = int(f.read().strip())
+            except Exception:
+                pass
+            
+        if deadline and datetime.datetime.now() > deadline:
+            print(f"\n[SHUTDOWN] Deadline reached ({deadline}). Terminating memory loop cleanly.")
+            # Create the stop flag so telegram bot knows it finished gracefully or just break
+            break
+            
+        # Re-check condition if target was dynamically updated
+        if leads_extracted >= args.target:
+            print(f"\n[HOT SWAP] Dynamic target ({args.target}) reached! Terminating memory loop cleanly.")
             break
             
         chunk = min(args.chunk_size, args.target - leads_extracted)
@@ -36,6 +63,10 @@ def main():
                 "--city", args.city, 
                 "--leads", str(chunk)
             ]
+            if args.end_date:
+                cmd.extend(["--end_date", args.end_date])
+            if args.end_time:
+                cmd.extend(["--end_time", args.end_time])
             
             result = subprocess.run(cmd, check=True)
             

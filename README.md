@@ -52,11 +52,35 @@ The script is built to be practically indestructible, operating on two distinct 
 
 ---
 
-## ☁️ Free Hosting on Oracle Cloud (Telegram Bot Integration)
+## ☁️ 24/7 Deployment Options (Telegram Bot Integration)
 
-You can host this non-headless scraper completely for free using Oracle Cloud's "Always Free" tier, and control it from your smartphone.
+You can host this non-headless scraper 24/7 and control it directly from your smartphone!
 
-### Step 1: Provision the Server
+### Option A: Your Local Machine (100% Free - Recommended)
+If you don't have a credit card for cloud hosting, you can use your current Windows/Mac laptop as a server. Because the script flushes RAM every 200 leads, it will never slow down or crash your computer.
+1. Plug your laptop into the charger.
+2. Open Windows **Power & Sleep Settings** (or Mac Energy Saver).
+3. Change **"Put the computer to sleep"** to **"Never"** (when plugged in). *Note: You can still let the screen turn off after 5 minutes to save electricity!*
+4. Run `python telegram_bot.py` in your terminal and minimize the window.
+5. You can now leave your house and securely text the bot from your phone to start, stop, or monitor the scraper.
+
+### Option B: Azure for Students (No Credit Card Required)
+If you have a university `.edu` email or the GitHub Student Developer Pack, you can get free hosting without a credit card.
+1. Sign up for [Azure for Students](https://azure.microsoft.com/en-us/free/students/).
+2. Create an **Ubuntu Linux Virtual Machine** (the `B1s` size is completely free).
+
+### Option C: DigitalOcean ($200 GitHub Student Credit)
+If you link your GitHub Student Pack to DigitalOcean, you get $200 in free credits, which easily covers a cloud server running 24/7 for a year.
+1. Navigate to your [GitHub Student Developer Pack](https://education.github.com/pack) dashboard.
+2. Find the DigitalOcean offer and click the link to claim your $200 credit.
+3. Once logged into DigitalOcean, click **Create** -> **Droplets** (this is their name for a Virtual Machine).
+4. **Choose Region:** Pick a datacenter close to your target scraping region (e.g., New York or San Francisco) for faster page loads.
+5. **Choose Image:** Select **Ubuntu** (version 22.04 or 24.04 LTS).
+6. **Choose Size:** Select **Basic** -> **Regular** -> the **$6/month** tier (1GB RAM, 1 CPU). 
+7. **Authentication:** Select **Password** and create a strong root password (or use SSH keys if you prefer).
+8. Click **Create Droplet**. Once it spins up, copy the IP Address and SSH into it (`ssh root@<IP_ADDRESS>`).
+
+### Option D: Oracle Cloud Always Free
 1. Sign up for an Oracle Cloud Free Tier account.
 2. Create an **Ampere A1 Compute (Virtual Machine)** instance running **Ubuntu 22.04**.
 3. Maximize the sliders to **4 OCPUs** and **24 GB Memory** (100% free forever).
@@ -79,10 +103,35 @@ Since you don't want to log into the server every time, use the included Telegra
 2. Open `telegram_bot.py` and paste your token at the top.
 3. Install the bot library: `pip install python-telegram-bot`
 4. Run the bot listener on your server: `python telegram_bot.py`
-5. From your phone, text your bot using the new syntax: 
-   `/scrape plumbers, in USA, Sydney, 500`
+5. From your phone, text your bot using any of the available commands below:
 
-The bot will automatically launch the memory-safe `run_forever.py` supervisor, monitor the progress invisibly, and text you the `.xlsx` file when the 500 leads are completely scraped!
+### Available Telegram Commands
+
+**1. Start Scraping (`/scrape`)**
+Launches the memory-safe supervisor. You can pass any parameters directly into the text message just like a terminal!
+`/scrape --query "plumbers" --locality "in USA" --city "Sydney" --target 500`
+
+*Advanced Auto-Shutdown:* You can also pass an exact deadline to safely shut down the bot at a specific date and time:
+`/scrape --query "gyms" --city "Delhi" --target 1500 --end_date "2026-05-25" --end_time "17:00"`
+
+**2. Live Dashboard (`/status`)**
+Reads the real-time extraction heartbeat to tell you exactly how many leads have been secured and which business the scraper is looking at at that very second.
+
+**3. Dynamic Target Hot-Swap (`/new_target_update`)**
+Safely changes the lead target ceiling mid-extraction without restarting the script!
+`/new_target_update 750`
+
+**4. Stream Internal Terminal (`/logs`)**
+*(Requires stdout piping)* Tells the bot to stream the raw terminal logs straight to your chat so you can see Playwright or OpenRouter API outputs.
+
+**5. Missing Data Tracker (`/missing_websites`)**
+Instantly counts how many leads in your database are currently missing a website and sends you a `.txt` file containing their exact Client IDs for your records.
+
+**6. AI Auto-Fixer (`/fix_empty_website_urls`)**
+The ultimate data rescue tool. Automatically scans your database for any leads missing a website, boots up headless Playwright, visits their Google Maps listings, aggressively hunts for hidden website buttons using a bulletproof DOM-scanning fallback system, patches your live Google Sheet and local Excel file, and texts you the fixed `.xlsx` file when done!
+
+**7. Graceful Termination (`/stop`)**
+You can stop the script remotely at any time by texting `/stop`. The system will safely dump its cache, compile the local Excel file securely, and upload the `.xlsx` file straight into your Telegram chat instantly!
 
 ### Step 4: Autonomous Control via Antigravity IDE
 Alternatively, install Antigravity IDE on the Ubuntu Desktop. Access it via Remote Desktop from your phone, and simply type: *"Run the scraper for Plumbers in Sydney."* The AI will execute the scripts, monitor the terminal, and handle the entire extraction autonomously.
