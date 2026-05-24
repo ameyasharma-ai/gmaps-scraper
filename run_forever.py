@@ -27,6 +27,15 @@ def main():
     if os.path.exists("stop_scraper.flag"):
         os.remove("stop_scraper.flag")
         
+    # User request: local Excel should only contain the current session data.
+    # We delete it at the start of the master session. It will be built up via chunks.
+    if os.path.exists("google_maps_leads.xlsx"):
+        try:
+            os.remove("google_maps_leads.xlsx")
+            print("[INFO] Cleared previous session's local Excel file. Starting fresh for this session.")
+        except Exception as e:
+            print(f"[WARNING] Could not clear local Excel file: {e}")
+        
     leads_extracted = 0
     while leads_extracted < args.target:
         import os
@@ -55,6 +64,15 @@ def main():
         print(f"\n[MEMORY SAFE RUNNER] Launching Chromium (Targeting {chunk} new leads. Total extracted so far: {leads_extracted}/{args.target})")
         
         try:
+            # Check length of excel before run
+            initial_leads = 0
+            if os.path.exists("google_maps_leads.xlsx"):
+                try:
+                    import pandas as pd
+                    initial_leads = len(pd.read_excel("google_maps_leads.xlsx"))
+                except Exception:
+                    pass
+
             # We pass the chunk size to the scraper. The scraper will skip duplicates and extract exactly this many new leads.
             cmd = [
                 sys.executable, "scraper.py", 
@@ -70,8 +88,24 @@ def main():
             
             result = subprocess.run(cmd, check=True)
             
-            leads_extracted += chunk
-            print(f"\n[MEMORY FLUSH] Successfully extracted {chunk} new leads. Flushing RAM caches and restarting browser...")
+            # Check length of excel after run to see how many were actually extracted
+            final_leads = initial_leads
+            if os.path.exists("google_maps_leads.xlsx"):
+                try:
+                    import pandas as pd
+                    final_leads = len(pd.read_excel("google_maps_leads.xlsx"))
+                except Exception:
+                    pass
+                    
+            actual_extracted = max(0, final_leads - initial_leads)
+            leads_extracted += actual_extracted
+            
+            print(f"\n[MEMORY FLUSH] Successfully extracted {actual_extracted} new leads. Flushing RAM caches and restarting browser...")
+            
+            if actual_extracted == 0:
+                print("\n[WARNING] No new leads were found in this pass. Google Maps may have exhausted results for this query. Terminating loop to prevent infinite retry.")
+                break
+                
             time.sleep(3) # Give OS time to reclaim RAM
             
             

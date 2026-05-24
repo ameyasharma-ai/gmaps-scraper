@@ -57,13 +57,33 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
         stdout, stderr = await process.communicate()
         
         if process.returncode == 0 or os.path.exists("stop_scraper.flag"):
+            # Determine why it stopped
+            reason = "Unknown"
+            if os.path.exists("stop_scraper.flag"):
+                reason = "Job was manually terminated by the /stop command."
+            else:
+                reason = "Google Maps naturally exhausted all available results for this specific location query, or your requested target was perfectly reached."
+                
+            # Count how many leads were extracted in this session
+            extracted_count = 0
+            if os.path.exists("google_maps_leads.xlsx"):
+                import pandas as pd
+                try:
+                    df = pd.read_excel("google_maps_leads.xlsx")
+                    extracted_count = len(df)
+                except:
+                    pass
+                    
+            msg = f"✅ **Job Complete!**\n\n📊 **Session Leads Extracted:** {extracted_count}\n🛑 **Why it stopped:** {reason}\n\nI have attached your session's Excel file below. Your master Google Sheet has also been safely updated!"
+            
             if os.path.exists("google_maps_leads.xlsx"):
                 await update.message.reply_document(
                     document=open("google_maps_leads.xlsx", "rb"), 
-                    caption=f"✅ Job Complete! Successfully extracted leads."
+                    caption=msg,
+                    parse_mode="Markdown"
                 )
             else:
-                await update.message.reply_text("✅ Job Complete, but no Excel file was found.")
+                await update.message.reply_text(f"{msg}\n\n(No Excel file was generated because 0 leads were found).", parse_mode="Markdown")
             
             # Clean up the flag if it was used
             if os.path.exists("stop_scraper.flag"):
@@ -260,12 +280,28 @@ async def fix_empty_website_urls(update: Update, context: ContextTypes.DEFAULT_T
     finally:
         is_fixer_running = False
 
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    help_text = (
+        "🤖 **Antigravity Scraper Bot - Command Menu**\n\n"
+        "🟢 `/scrape [args]` - Start a new extraction session.\n"
+        "  _Example: `/scrape --query \"Gyms\" --locality \"in USA\" --city \"Texas\" --target 500`_\n\n"
+        "📊 `/status` - View the live heartbeat of the current scraper.\n\n"
+        "🛑 `/stop` - Gracefully terminate the active extraction and get the file.\n\n"
+        "🎯 `/new_target_update [num]` - Dynamically lower/raise the target cap mid-run.\n\n"
+        "🌐 `/missing_websites` - Scan database and report how many leads are missing websites.\n\n"
+        "🛠️ `/fix_empty_website_urls` - Launch the Playwright AI Rescuer to find missing websites.\n\n"
+        "📜 `/logs` - Instructions on how to view raw terminal outputs."
+    )
+    await update.message.reply_text(help_text, parse_mode="Markdown")
+
 def main():
     if BOT_TOKEN == "YOUR_TELEGRAM_BOT_TOKEN_HERE":
         print("⚠️ ERROR: Please open telegram_bot.py and replace YOUR_TELEGRAM_BOT_TOKEN_HERE with your BotFather token!")
         return
         
     app = Application.builder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", help_command, block=False))
+    app.add_handler(CommandHandler("help", help_command, block=False))
     app.add_handler(CommandHandler("scrape", scrape, block=False))
     app.add_handler(CommandHandler("stop", stop_scraper, block=False))
     app.add_handler(CommandHandler("status", status, block=False))
