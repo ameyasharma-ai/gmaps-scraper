@@ -4,9 +4,10 @@ import asyncio
 from telegram import Update
 from telegram.ext import Application, CommandHandler, ContextTypes
 
-# Replace this with the token from @BotFather
-BOT_TOKEN = "[REDACTED_TELEGRAM_BOT_TOKEN]"
+from dotenv import load_dotenv
 
+load_dotenv()
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 # State flags to prevent overlapping executions
 is_scraping_running = False
 is_fixer_running = False
@@ -295,8 +296,8 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(help_text, parse_mode="Markdown")
 
 def main():
-    if BOT_TOKEN == "YOUR_TELEGRAM_BOT_TOKEN_HERE":
-        print("⚠️ ERROR: Please open telegram_bot.py and replace YOUR_TELEGRAM_BOT_TOKEN_HERE with your BotFather token!")
+    if not BOT_TOKEN:
+        print("⚠️ ERROR: TELEGRAM_BOT_TOKEN not found in .env file!")
         return
         
     app = Application.builder().token(BOT_TOKEN).build()
