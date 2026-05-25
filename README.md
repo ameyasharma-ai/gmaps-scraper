@@ -32,12 +32,14 @@ A stripped-down, ultra-fast variant of the engine. It skips deep review extracti
 ## 🚀 Setup & Configuration
 
 ### Environment Variables (`.env`)
-You must create a `.env` file in the root directory with the following keys:
+You must create a `.env` file in the root directory with the following 6 keys:
 ```env
 TELEGRAM_BOT_TOKEN="your_telegram_bot_token"
 GEMINI_REVIEWS_API_KEY="your_gemini_key_1"
 GEMINI_REVIEWS_CLEANER_KEY="your_gemini_key_2"
-OPENROUTER_API_KEY="your_openrouter_key"
+OPENROUTER_API_KEY="your_openrouter_key_1"
+OPENROUTER_API_KEY_AGENT_SMITH="your_openrouter_key_2"
+OPENROUTER_API_KEY_CLEANER="your_openrouter_key_3"
 ```
 
 ### Global Settings (`config/settings.json`)

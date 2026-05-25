@@ -1137,14 +1137,14 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                 print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Minor extraction timeout/error (Recovering with partial data): {e}")
                                           
                             if not extracted_reviews:
-                                    # Ultimate Fallback if DOM changed: just grab texts
-                                    fallback_spans = await detail_page.query_selector_all('span.wiI7pd')
-                                    for fs in fallback_spans:
-                                        txt = (await fs.inner_text()).strip()
-                                        if len(txt) > 15:
-                                            extracted_reviews.append(f"[Unknown Stars] \"{txt}\"")
-                                            
-                                if extracted_reviews:
+                                # Ultimate Fallback if DOM changed: just grab texts
+                                fallback_spans = await detail_page.query_selector_all('span.wiI7pd')
+                                for fs in fallback_spans:
+                                    txt = (await fs.inner_text()).strip()
+                                    if len(txt) > 15:
+                                        extracted_reviews.append(f"[Unknown Stars] \"{txt}\"")
+                                        
+                            if extracted_reviews:
                                     # Limit to top ~300 substantial reviews to save tokens and context
                                     review_block = "\n---\n".join(extracted_reviews[:MAX_REVIEWS_EXTRACTED])
                                     print(f"  [Google Maps] | {'Reviews'.ljust(11)} | Extracted {len(extracted_reviews[:MAX_REVIEWS_EXTRACTED])} structured reviews.")
@@ -1166,15 +1166,14 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                         safe_overview = overview_text.encode('ascii', 'replace').decode('ascii')
                                         print(f"\n[DEBUG] --- LLM RESPONSE ---\n{safe_overview}\n----------------------------\n")
                                         print(f"  [Google Maps] | {'Overview'.ljust(11)} | {safe_overview[:100]}...")
-                            finally:
-                                # GUARANTEED execution: Click back to "Overview" tab so the rest of the extraction works
-                                try:
-                                    overview_tab = await detail_page.query_selector('button[aria-label*="Overview"], button:has-text("Overview")')
-                                    if overview_tab:
-                                        await overview_tab.click(timeout=5000)
-                                        await detail_page.wait_for_timeout(2000)
-                                except Exception:
-                                    pass
+                            # GUARANTEED execution: Click back to "Overview" tab so the rest of the extraction works
+                            try:
+                                overview_tab = await detail_page.query_selector('button[aria-label*="Overview"], button:has-text("Overview")')
+                                if overview_tab:
+                                    await overview_tab.click(timeout=5000)
+                                    await detail_page.wait_for_timeout(2000)
+                            except Exception:
+                                pass
                                 
                             ai_outreach_hook = overview_text if overview_text else ""
                                     

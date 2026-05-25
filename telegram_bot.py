@@ -492,9 +492,9 @@ def main():
             app.add_handler(CommandHandler("new_target_update", new_target_update, block=False))
             app.add_handler(CommandHandler("missing_websites", missing_websites, block=False))
             app.add_handler(CommandHandler("fix_empty_website_urls", fix_empty_website_urls, block=False))
-        app.add_handler(CommandHandler("pause", pause_bot, block=False))
-        app.add_handler(CommandHandler("resume", resume_bot, block=False))
-        app.add_handler(CommandHandler("ping", ping, block=False))
+            app.add_handler(CommandHandler("pause", pause_bot, block=False))
+            app.add_handler(CommandHandler("resume", resume_bot, block=False))
+            app.add_handler(CommandHandler("ping", ping, block=False))
             
             app.run_polling(drop_pending_updates=True)
             break
