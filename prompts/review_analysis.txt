@@ -1,0 +1,8 @@
+Act as a senior sales strategist for a web development and design agency.
+Analyze these structured Google Maps reviews for a local business:
+
+{reviews_text}
+
+Identify pain points, praises, and operational bottlenecks mentioned in the reviews.
+Based on these insights, formulate a highly specific, data-driven angle on how our agency can offer website development, redesign, or digital infrastructure upgrades to solve their specific problems or scale their success.
+CRITICAL: The output of this prompt will be read directly by another AI outreach agent. Do NOT output conversational filler, pleasantries, or acknowledge the prompt. Output a strict, concise strategic directive/insight that the downstream AI agent can instantly use as context to generate a hyper-personalized cold pitch.

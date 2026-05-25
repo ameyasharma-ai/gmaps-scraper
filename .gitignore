@@ -1,0 +1,5 @@
+.env
+service_account.json
+google_maps_leads.xlsx
+playwright_auth/
+__pycache__/

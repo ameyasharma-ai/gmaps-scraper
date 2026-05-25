@@ -3,15 +3,33 @@ import time
 import sys
 import argparse
 
+import json
+import os
+
+# --- LOAD DYNAMIC CONFIGURATION ---
+try:
+    with open("config/settings.json", "r", encoding="utf-8") as f:
+        CONFIG = json.load(f)
+except Exception as e:
+    print(f"[WARNING] Could not load config/settings.json, using defaults. Error: {e}")
+    CONFIG = {"runner": {"default_chunk_size": 50, "default_target_leads": 1500, "crash_cooldown_seconds": 10, "ram_reclaim_sleep_seconds": 3}}
+
+DEFAULT_CHUNK_SIZE = CONFIG["runner"].get("default_chunk_size", 50)
+DEFAULT_TARGET_LEADS = CONFIG["runner"].get("default_target_leads", 1500)
+CRASH_COOLDOWN = CONFIG["runner"].get("crash_cooldown_seconds", 10)
+RAM_SLEEP = CONFIG["runner"].get("ram_reclaim_sleep_seconds", 3)
+
+
 def main():
     parser = argparse.ArgumentParser(description="24/7 Memory Safe Runner for Google Maps Scraper")
     parser.add_argument("--query", type=str, default="restaurants", help="Search query (e.g., 'restaurants')")
     parser.add_argument("--locality", type=str, default="in USA", help="Locality/Area (e.g., 'in USA')")
     parser.add_argument("--city", type=str, default="Los Angeles", help="City or specific location")
-    parser.add_argument("--target", type=int, default=1500, help="Total target leads")
-    parser.add_argument("--chunk_size", type=int, default=200, help="Number of leads before flushing memory")
+    parser.add_argument("--target", type=int, default=DEFAULT_TARGET_LEADS, help="Total target leads")
+    parser.add_argument("--chunk_size", type=int, default=DEFAULT_CHUNK_SIZE, help="Number of leads before flushing memory")
     parser.add_argument("--end_date", type=str, default="", help="Optional end date (YYYY-MM-DD)")
     parser.add_argument("--end_time", type=str, default="", help="Optional end time (HH:MM) 24h format")
+    parser.add_argument("--no_website", action="store_true", help="Launch specialised hunter for leads with no website")
     
     args = parser.parse_args()
     
@@ -74,8 +92,9 @@ def main():
                     pass
 
             # We pass the chunk size to the scraper. The scraper will skip duplicates and extract exactly this many new leads.
+            script_to_run = "scraper_no_website.py" if getattr(args, "no_website", False) else "scraper.py"
             cmd = [
-                sys.executable, "scraper.py", 
+                sys.executable, "-u", script_to_run, 
                 "--query", args.query, 
                 "--locality", args.locality, 
                 "--city", args.city, 
@@ -106,12 +125,12 @@ def main():
                 print("\n[WARNING] No new leads were found in this pass. Google Maps may have exhausted results for this query. Terminating loop to prevent infinite retry.")
                 break
                 
-            time.sleep(3) # Give OS time to reclaim RAM
+            time.sleep(RAM_SLEEP) # Give OS time to reclaim RAM
             
             
         except subprocess.CalledProcessError as e:
             print(f"\n[CRASH DETECTED] Scraper process crashed with error code {e.returncode}. Auto-restarting in 10 seconds to resume from last saved lead...")
-            time.sleep(10)
+            time.sleep(CRASH_COOLDOWN)
             
 if __name__ == "__main__":
     main()

@@ -12,6 +12,71 @@ BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 is_scraping_running = False
 is_fixer_running = False
 
+import aiohttp
+
+import json
+
+# --- LOAD DYNAMIC CONFIGURATION ---
+try:
+    with open("config/settings.json", "r", encoding="utf-8") as f:
+        CONFIG = json.load(f)
+except Exception as e:
+    print(f"[WARNING] Could not load config/settings.json, using defaults. Error: {e}")
+    CONFIG = {"telegram_bot": {"agent_smith_history_limit": 5, "agent_smith_timeout_seconds": 180}}
+
+AGENT_HISTORY_LIMIT = CONFIG["telegram_bot"].get("agent_smith_history_limit", 5)
+AGENT_TIMEOUT = CONFIG["telegram_bot"].get("agent_smith_timeout_seconds", 180)
+
+import re
+import datetime
+
+async def ask_agent_smith(previous_command, extracted_count):
+    agent_key = os.getenv("OPENROUTER_API_KEY_AGENT_SMITH", "")
+    if not agent_key:
+        return None
+        
+    try:
+        with open("instructions.txt", "r") as f:
+            instructions = f.read()
+    except:
+        instructions = ""
+        
+    try:
+        with open("scraped_places.txt", "r") as f:
+            scraped = f.read()
+    except:
+        scraped = ""
+        
+    prompt = f"I was searching via command '{previous_command}' on Google Maps, and got {extracted_count} leads.\n\nAttached are instruction.txt and scraped_places.txt for your context:\n\n--- INSTRUCTIONS ---\n{instructions}\n\n--- SCRAPED PLACES ---\n{scraped}\n\nPlease tell me what businesses and places to scrape next. Return ONLY the exact /scrape command."
+    
+    headers = {
+        "Authorization": f"Bearer {agent_key}",
+        "Content-Type": "application/json"
+    }
+    
+    payload = {
+        "model": "openai/gpt-oss-120b:free",
+        "messages": [{"role": "user", "content": prompt}]
+    }
+    
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=40) as response:
+                if response.status == 200:
+                    data = await response.json()
+                    if "choices" in data and len(data["choices"]) > 0:
+                        content = data["choices"][0]["message"]["content"]
+                        match = re.search(r'(/scrape\s+--query\s+.*)', content)
+                        if match:
+                            next_cmd = match.group(1).strip()
+                            # Enforce preservation of the --no_website flag
+                            if "--no_website" in previous_command and "--no_website" not in next_cmd:
+                                next_cmd += " --no_website"
+                            return next_cmd
+    except Exception as e:
+        print("Agent Smith Error:", e)
+        
+    return None
 async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global is_scraping_running
     
@@ -21,7 +86,9 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
         
     try:
         import shlex
-        text = update.message.text.replace("/scrape", "").strip()
+        # Sanitize smart punctuation (em-dashes and en-dashes from mobile keyboards)
+        sanitized_text = update.message.text.replace("—", "--").replace("–", "--")
+        text = sanitized_text.replace("/scrape", "").strip()
         
         if not text:
             await update.message.reply_text(
@@ -31,67 +98,129 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
             return
             
-        # Parse the text into terminal arguments
-        args_list = shlex.split(text)
+        current_command = text
         
-        await update.message.reply_text(
-            f"🚀 Launching 24/7 Memory-Safe Scraper with custom flags...\n"
-            f"Arguments: {' '.join(args_list)}\n\n"
-            f"⚙️ I am monitoring the process. You can safely close Telegram."
-        )
-
-        # Execute run_forever.py and pass all user arguments directly to it
-        if os.path.exists("target_update.txt"):
-            os.remove("target_update.txt")
-        if os.path.exists("status.json"):
-            os.remove("status.json")
+        while True:
+            # Parse the text into terminal arguments
+            args_list = shlex.split(current_command)
             
-        cmd = [sys.executable, "run_forever.py"] + args_list
-        
-        # Run process asynchronously so the Telegram bot doesn't freeze
-        process = await asyncio.create_subprocess_exec(
-            *cmd,
-            stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE
-        )
-        
-        stdout, stderr = await process.communicate()
-        
-        if process.returncode == 0 or os.path.exists("stop_scraper.flag"):
-            # Determine why it stopped
-            reason = "Unknown"
-            if os.path.exists("stop_scraper.flag"):
-                reason = "Job was manually terminated by the /stop command."
-            else:
-                reason = "Google Maps naturally exhausted all available results for this specific location query, or your requested target was perfectly reached."
+            await update.message.reply_text(
+                f"🚀 Launching 24/7 Memory-Safe Scraper with custom flags...\n"
+                f"Arguments: {' '.join(args_list)}\n\n"
+                f"⚙️ I am monitoring the process. You can safely close Telegram."
+            )
+    
+            # Execute run_forever.py and pass all user arguments directly to it
+            if os.path.exists("target_update.txt"):
+                os.remove("target_update.txt")
+            if os.path.exists("status.json"):
+                os.remove("status.json")
                 
-            # Count how many leads were extracted in this session
-            extracted_count = 0
-            if os.path.exists("google_maps_leads.xlsx"):
-                import pandas as pd
+            cmd = [sys.executable, "-u", "run_forever.py"] + args_list
+            
+            # Run process asynchronously so the Telegram bot doesn't freeze
+            with open("scraper.log", "w", encoding="utf-8") as f:
+                f.write("--- SCRAPE SESSION STARTED ---\n")
+                
+            process = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT
+            )
+            
+            async def read_stream(stream):
+                with open("scraper.log", "a", encoding="utf-8") as f:
+                    while True:
+                        try:
+                            if os.path.exists("pause.flag"):
+                                line = await stream.readline()
+                            else:
+                                # WATCHDOG: 180 seconds silence = deadlock
+                                line = await asyncio.wait_for(stream.readline(), timeout=180.0)
+                        except asyncio.TimeoutError:
+                            if os.path.exists("pause.flag"): continue
+                            error_msg = "\n[WATCHDOG] Scraper deadlocked! No output for 3 minutes. Terminating to self-heal...\n"
+                            print(error_msg)
+                            f.write(error_msg)
+                            try: process.kill()
+                            except: pass
+                            break
+                            
+                        if not line:
+                            break
+                        decoded = line.decode('utf-8', errors='replace')
+                        try:
+                            sys.stdout.write(decoded)
+                        except UnicodeEncodeError:
+                            sys.stdout.write(decoded.encode(sys.stdout.encoding, errors='replace').decode(sys.stdout.encoding))
+                        sys.stdout.flush()
+                        f.write(decoded)
+                        f.flush()
+                        
+            await read_stream(process.stdout)
+            await process.wait()
+            
+            if process.returncode == 0 or os.path.exists("stop_scraper.flag"):
+                # Determine why it stopped
+                reason = "Unknown"
+                manual_stop = False
+                if os.path.exists("stop_scraper.flag"):
+                    reason = "Job was manually terminated by the /stop command."
+                    manual_stop = True
+                else:
+                    reason = "Google Maps naturally exhausted all available results for this specific location query, or your requested target was perfectly reached."
+                    
+                # Count how many leads were extracted in this session
+                extracted_count = 0
+                if os.path.exists("google_maps_leads.xlsx"):
+                    import pandas as pd
+                    try:
+                        df = pd.read_excel("google_maps_leads.xlsx")
+                        extracted_count = len(df)
+                    except:
+                        pass
+                        
+                msg = f"✅ **Job Complete!**\n\n📊 **Session Leads Extracted:** {extracted_count}\n🛑 **Why it stopped:** {reason}\n\nI have attached your session's Excel file below. Your master Google Sheet has also been safely updated!"
+                
+                if os.path.exists("google_maps_leads.xlsx"):
+                    await update.message.reply_document(
+                        document=open("google_maps_leads.xlsx", "rb"), 
+                        caption=msg,
+                        parse_mode="Markdown"
+                    )
+                else:
+                    await update.message.reply_text(f"{msg}\n\n(No Excel file was generated because 0 leads were found).", parse_mode="Markdown")
+                
+                if manual_stop:
+                    os.remove("stop_scraper.flag")
+                    break # Exit infinite loop
+                    
+                # Boundary Exhaustion reached -> Ask Agent Smith
                 try:
-                    df = pd.read_excel("google_maps_leads.xlsx")
-                    extracted_count = len(df)
-                except:
+                    with open("scraped_places.txt", "a") as f:
+                        date_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+                        f.write(f"[{date_str}] Command: {current_command} -> Extracted {extracted_count} leads.\n")
+                except Exception:
                     pass
                     
-            msg = f"✅ **Job Complete!**\n\n📊 **Session Leads Extracted:** {extracted_count}\n🛑 **Why it stopped:** {reason}\n\nI have attached your session's Excel file below. Your master Google Sheet has also been safely updated!"
-            
-            if os.path.exists("google_maps_leads.xlsx"):
-                await update.message.reply_document(
-                    document=open("google_maps_leads.xlsx", "rb"), 
-                    caption=msg,
-                    parse_mode="Markdown"
-                )
+                await update.message.reply_text("🤖 Job completed (Target Reached or Boundary Exhausted). Waking up Agent Smith to decide the next target...")
+                next_cmd = await ask_agent_smith(current_command, extracted_count)
+                
+                if next_cmd:
+                    await update.message.reply_text(f"🕶️ **Agent Smith Decision:**\n`{next_cmd}`\n\nLaunching immediately...")
+                    current_command = next_cmd.replace("/scrape", "").strip()
+                else:
+                    await update.message.reply_text("⚠️ Agent Smith failed to return a valid command. Terminating autonomous loop.")
+                    break
             else:
-                await update.message.reply_text(f"{msg}\n\n(No Excel file was generated because 0 leads were found).", parse_mode="Markdown")
-            
-            # Clean up the flag if it was used
-            if os.path.exists("stop_scraper.flag"):
-                os.remove("stop_scraper.flag")
-        else:
-            error_log = stderr.decode('utf-8')[:500] if stderr else "Unknown Fatal Error"
-            await update.message.reply_text(f"❌ CRITICAL ERROR! The supervisor script crashed permanently.\n\nLogs:\n{error_log}")
+                try:
+                    with open("scraper.log", "r", encoding="utf-8") as f:
+                        logs = f.read()
+                        error_log = logs[-1000:] if len(logs) > 1000 else logs
+                except:
+                    error_log = "Could not read scraper.log for crash details."
+                await update.message.reply_text(f"❌ CRITICAL ERROR! The supervisor script crashed permanently or was forcefully killed.\n\nLogs:\n```\n{error_log[-800:]}\n```", parse_mode="Markdown")
+                break
             
     except Exception as e:
         await update.message.reply_text(f"❌ Failed to parse command: {e}")
@@ -123,13 +252,18 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"⚠️ Could not read status: {e}")
         
 async def get_logs(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    # Just run a quick terminal command to get the last 20 lines of the task log if available
-    # Actually, the python process prints to stdout. Since we are running subprocess via asyncio, 
-    # the stdout is captured there. But wait, `run_forever.py` prints to terminal. 
-    # To get logs natively without piping everything, we can just read the task log from the IDE or
-    # wait, if the user runs it natively, `process` stdout is piped to the terminal.
-    # To support /logs, we should have run_forever pipe to a log file. 
-    await update.message.reply_text("Logs feature requires stdout piping. Please check your terminal screen for raw logs!")
+    try:
+        if os.path.exists("scraper.log"):
+            with open("scraper.log", "r", encoding="utf-8") as f:
+                lines = f.readlines()
+                last_lines = "".join(lines[-25:])
+                if not last_lines.strip():
+                    last_lines = "Log file is currently empty."
+            await update.message.reply_text(f"Last 25 lines of terminal output:\n\n{last_lines}")
+        else:
+            await update.message.reply_text("Log file not found. Have you started a scrape session yet?")
+    except Exception as e:
+        await update.message.reply_text(f"Error reading logs: {e}")
 
 async def new_target_update(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
@@ -295,25 +429,86 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
     await update.message.reply_text(help_text, parse_mode="Markdown")
 
+
+
+async def pause_bot(update, context):
+    import os, time, asyncio
+    args = context.args
+    minutes = 0
+    if args:
+        try:
+            minutes = int(args[0])
+        except ValueError:
+            pass
+            
+    with open("pause.flag", "w") as f: f.write("1")
+    await update.message.reply_text(f"⏸️ Bot paused." + (f" It will auto-resume in {minutes} minutes." if minutes else " Type /resume to continue."))
+    
+    if minutes > 0:
+        context.application.create_task(auto_resume(minutes, update))
+
+async def auto_resume(minutes, update):
+    import asyncio, os
+    await asyncio.sleep(minutes * 60)
+    if os.path.exists("pause.flag"):
+        os.remove("pause.flag")
+        await update.message.reply_text("▶️ Auto-resume triggered. Bot is continuing extraction!")
+
+async def resume_bot(update, context):
+    import os
+    if os.path.exists("pause.flag"):
+        os.remove("pause.flag")
+        await update.message.reply_text("▶️ Bot resumed!")
+    else:
+        await update.message.reply_text("Bot is not paused.")
+
+async def ping(update, context):
+    global is_scraping_running
+    status = "Active" if is_scraping_running else "Idle"
+    paused = " (PAUSED)" if __import__("os").path.exists("pause.flag") else ""
+    await update.message.reply_text(f"🏓 Pong! Bot is alive and responsive.\nScraper Status: {status}{paused}")
+
+
 def main():
     if not BOT_TOKEN:
         print("⚠️ ERROR: TELEGRAM_BOT_TOKEN not found in .env file!")
         return
         
-    app = Application.builder().token(BOT_TOKEN).build()
-    app.add_handler(CommandHandler("start", help_command, block=False))
-    app.add_handler(CommandHandler("help", help_command, block=False))
-    app.add_handler(CommandHandler("scrape", scrape, block=False))
-    app.add_handler(CommandHandler("stop", stop_scraper, block=False))
-    app.add_handler(CommandHandler("status", status, block=False))
-    app.add_handler(CommandHandler("logs", get_logs, block=False))
-    app.add_handler(CommandHandler("new_target_update", new_target_update, block=False))
-    app.add_handler(CommandHandler("missing_websites", missing_websites, block=False))
-    app.add_handler(CommandHandler("fix_empty_website_urls", fix_empty_website_urls, block=False))
-    
     print("[READY] Telegram Bot is online and listening!")
     print("Send a message to your bot on your phone to start scraping.")
-    app.run_polling()
+    
+    import time
+    while True:
+        try:
+            # We MUST build a fresh Application instance every time we poll.
+            # If a fatal error closes the internal asyncio event loop, reusing the old app will throw "Event loop is closed"
+            app = Application.builder().token(BOT_TOKEN).build()
+            app.add_handler(CommandHandler("start", help_command, block=False))
+            app.add_handler(CommandHandler("help", help_command, block=False))
+            app.add_handler(CommandHandler("scrape", scrape, block=False))
+            app.add_handler(CommandHandler("stop", stop_scraper, block=False))
+            app.add_handler(CommandHandler("status", status, block=False))
+            app.add_handler(CommandHandler("logs", get_logs, block=False))
+            app.add_handler(CommandHandler("new_target_update", new_target_update, block=False))
+            app.add_handler(CommandHandler("missing_websites", missing_websites, block=False))
+            app.add_handler(CommandHandler("fix_empty_website_urls", fix_empty_website_urls, block=False))
+        app.add_handler(CommandHandler("pause", pause_bot, block=False))
+        app.add_handler(CommandHandler("resume", resume_bot, block=False))
+        app.add_handler(CommandHandler("ping", ping, block=False))
+            
+            app.run_polling(drop_pending_updates=True)
+            break
+        except KeyboardInterrupt:
+            print("\n[SHUTDOWN] Bot stopped by user (Ctrl+C). Exiting cleanly...")
+            break
+        except Exception as e:
+            print(f"\n[CRITICAL ERROR] Network connection lost: {e}")
+            print("Restarting polling in 10 seconds to auto-recover...")
+            try:
+                time.sleep(10)
+            except KeyboardInterrupt:
+                print("\n[SHUTDOWN] Bot stopped by user (Ctrl+C) during recovery wait. Exiting cleanly...")
+                break
 
 if __name__ == "__main__":
     main()

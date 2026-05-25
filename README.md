@@ -1,137 +1,88 @@
-# 🗺️ Ultimate Google Maps B2B Lead Scraper
+# Antigravity Google Maps AI Scraper
 
-An enterprise-grade, highly autonomous Google Maps data extraction engine. It features deep-web spidering, LLM-powered address parsing, real-time Google Sheets CRM syncing, and bulletproof 24/7 crash recovery.
+![Version](https://img.shields.io/badge/version-2.1.0-blue.svg)
+![Status](https://img.shields.io/badge/status-Production_Ready-success.svg)
+![Architecture](https://img.shields.io/badge/architecture-Self_Healing-orange.svg)
 
----
+A military-grade, self-healing Google Maps scraping pipeline designed for massive, multi-day data extraction operations. It combines Playwright's headless browser automation with multi-model AI inference (Gemini + OpenRouter) to generate hyper-personalized sales outreach hooks from business reviews and deep website crawls.
 
-## 🌟 Key Features
-
-1. **Deep Spidering**: Extracts basic data from Google Maps (Name, Rating, Phone, Timings) and then dynamically crawls up to 15 sub-pages of the business's website to discover hidden Emails, Instagram, Facebook, Twitter, and TikTok links.
-2. **AI-Powered Address Parsing**: Uses an OpenRouter cascade (falling back sequentially across 7 free OSS models) to format messy map addresses into a strict `Locality / City / State / Country` format.
-3. **Live Cloud Sync (Google Sheets)**: Pushes leads in real-time to a connected Google Sheet via OAuth2, ensuring zero data loss if the local machine crashes.
-4. **Autonomous Deduplication**: Automatically reads the Google Sheet on boot, skipping leads that have already been parsed. This prevents duplicates and allows for seamless resume functionality.
-5. **Stealth & Evasion**: Utilizes `playwright-stealth` to spoof browser fingerprints, bypass automation flags, and evade CAPTCHA detection.
+The entire system is remotely controlled and monitored via a robust Telegram Bot command center.
 
 ---
 
-## 🚀 How to Run
+## 🏗️ System Architecture
 
-### 1. Standard Run
-If you want to run the script once for a specific query:
-```bash
-python scraper.py --query "plumbers" --locality "near downtown" --city "Chicago" --leads 500
+The codebase is split into three main operational pillars:
+
+### 1. The Command Center (`telegram_bot.py`)
+This is the heart of the operation. It acts as an asynchronous Telegram server that listens for commands from your phone. When instructed, it spawns scraper subprocesses. 
+**Key Feature (The Watchdog):** The bot actively monitors the `stdout` logs of the running scraper. If the Chromium engine deadlocks or hangs (which is inevitable in 5-day long runs), the bot detects 3 minutes of silence, gracefully assassinates the frozen process, and instantly respawns a fresh scraper that resumes exactly where it left off.
+
+### 2. The Deep Scraper (`scraper.py`)
+The primary extraction engine. It crawls a business's Google Maps profile and their official website.
+* **Dual-Pass Review Extraction:** Captures both "Most Relevant" and "Lowest Rating" reviews to ensure diverse context.
+* **Smart Data Extraction:** Uses dynamic fallback logic to extract Timings, Distributed Review Charts, and nested contact info regardless of Google's A/B tested layouts.
+* **AI Outreach Hook:** Feeds the extracted reviews into an LLM to generate a customized, persuasive sales pitch tailored to the business's specific pain points or praises.
+
+### 3. The High-Speed Scraper (`scraper_no_website.py`)
+A stripped-down, ultra-fast variant of the engine. It skips deep review extraction and AI hook generation entirely. Use this when you only need to rapidly build a massive list of businesses to manually audit later.
+
+---
+
+## 🚀 Setup & Configuration
+
+### Environment Variables (`.env`)
+You must create a `.env` file in the root directory with the following keys:
+```env
+TELEGRAM_BOT_TOKEN="your_telegram_bot_token"
+GEMINI_REVIEWS_API_KEY="your_gemini_key_1"
+GEMINI_REVIEWS_CLEANER_KEY="your_gemini_key_2"
+OPENROUTER_API_KEY="your_openrouter_key"
 ```
-*If no arguments are passed, it defaults to the variables defined in the script.*
 
-### 2. The 24/7 "Memory-Safe" Runner (Recommended)
-Running Chromium continuously for thousands of leads will eventually cause an 8GB laptop to run out of RAM due to memory caching. To fix this, use the `run_forever.py` supervisor script.
-
-```bash
-python run_forever.py --query "restaurants" --city "Los Angeles" --target 1500 --chunk_size 200
-```
-**How the Runner works:**
-- It launches `scraper.py` and extracts `200` leads.
-- It intentionally terminates the browser, instantly flushing all 6GB+ of cached RAM back to your OS.
-- It automatically reboots the browser, skips the first 200 leads via Google Sheets deduplication, and seamlessly scrapes the next 200 leads.
+### Global Settings (`config/settings.json`)
+All hardcoded limits and timeouts are stored here for easy tuning:
+- `max_review_scrolls`: How deep to scroll the reviews feed (default 50).
+- `llm_api_timeout_seconds`: Timeout for Gemini/OpenRouter calls.
+- `gspread_max_retries`: How many times to attempt saving to Google Sheets before giving up.
 
 ---
 
-## 🛡️ Crash Resilience Architecture
+## 📱 Telegram Command Reference
 
-The script is built to be practically indestructible, operating on two distinct layers:
+You can control the entire operation directly from the Telegram app:
 
-### The Micro Layer (`scraper.py`)
-- **Deep-Crawl Timeouts**: If a restaurant's website is dead or hangs, the script catches the timeout, skips the email extraction for that site, and safely moves to the next lead without breaking the loop.
-- **LLM API Cascades**: If the primary AI model hits a `429 Too Many Requests` error, it doesn't crash; it instantly drops down to the next free model.
-- **CRM Rate Limits**: If Google Sheets rejects a real-time upload, it initiates an exponential backoff (retrying 3 times) before saving it locally and moving on.
+### Core Commands
+- `/scrape [arguments]` - Launches a new scraper instance. (e.g., `/scrape --query "plumbers" --locality "in USA" --city "Chicago" --leads 1500`)
+- `/stop` - Safely halts the current scraping job, ensures the Excel file is compiled, and shuts down the browser.
 
-### The Macro Layer (`run_forever.py`)
-- **Catastrophic Failures**: If your internet drops or Google throws a completely unresolvable CAPTCHA wall that freezes the browser, `scraper.py` will suffer a fatal timeout.
-- **Auto-Recovery**: `run_forever.py` catches this fatal crash, waits exactly 10 seconds for your system to stabilize, and simply re-launches the script.
-- **Stateless Resumes**: Because the state is managed in the cloud, the script connects to Google Sheets, sees exactly where it crashed, and flawlessly resumes scraping without missing a beat.
+### Status & Debugging
+- `/status` - View the live heartbeat, current memory usage, and execution metrics of the active scraper.
+- `/logs` - Fetches the last 50 lines of the scraper's live terminal output directly to your chat.
+- `/ping` - A quick health check to verify if the bot is alive, and whether a scraper is Active, Idle, or Paused.
+
+### State Control (Safe Pausing)
+- `/pause` - Safely pauses the scraper without killing the Chromium instance. The Python loop simply sleeps.
+- `/pause [minutes]` - Pauses the scraper for a specific duration (e.g., `/pause 30`) before automatically resuming. Perfect for cooling down memory or networks.
+- `/resume` - Wakes the scraper up from a paused state.
 
 ---
 
-## ☁️ 24/7 Deployment Options (Telegram Bot Integration)
+## 🛡️ Self-Healing & Resilience Mechanics
 
-You can host this non-headless scraper 24/7 and control it directly from your smartphone!
+This codebase was specifically engineered to run unattended for weeks at a time without failing.
 
-### Option A: Your Local Machine (100% Free - Recommended)
-If you don't have a credit card for cloud hosting, you can use your current Windows/Mac laptop as a server. Because the script flushes RAM every 200 leads, it will never slow down or crash your computer.
-1. Plug your laptop into the charger.
-2. Open Windows **Power & Sleep Settings** (or Mac Energy Saver).
-3. Change **"Put the computer to sleep"** to **"Never"** (when plugged in). *Note: You can still let the screen turn off after 5 minutes to save electricity!*
-4. Run `python telegram_bot.py` in your terminal and minimize the window.
-5. You can now leave your house and securely text the bot from your phone to start, stop, or monitor the scraper.
+1. **Watchdog Auto-Recovery:** As mentioned above, deadlocked Playwright instances are automatically terminated and restarted.
+2. **Duplicate Resumption:** The script maintains a local `scraped_places.txt` database. If the script restarts (due to a crash or watchdog kill), it references this file to skip all previously completed leads in seconds, resuming exactly where it crashed.
+3. **LLM Fallback Cascade:** If Gemini throws a `429 Too Many Requests` error, the script automatically catches the exception and falls back to a massive pool of open-source models via OpenRouter to ensure data processing never halts.
+4. **Decoupled API Logic:** If the scraper experiences a minor UI timeout while trying to extract reviews (e.g., a button vanished), it doesn't crash the script. It gracefully recovers, warns the log, and passes whatever partial data it successfully collected to the LLM to guarantee an outreach hook is still generated.
 
-### Option B: Azure for Students (No Credit Card Required)
-If you have a university `.edu` email or the GitHub Student Developer Pack, you can get free hosting without a credit card.
-1. Sign up for [Azure for Students](https://azure.microsoft.com/en-us/free/students/).
-2. Create an **Ubuntu Linux Virtual Machine** (the `B1s` size is completely free).
+---
 
-### Option C: DigitalOcean ($200 GitHub Student Credit)
-If you link your GitHub Student Pack to DigitalOcean, you get $200 in free credits, which easily covers a cloud server running 24/7 for a year.
-1. Navigate to your [GitHub Student Developer Pack](https://education.github.com/pack) dashboard.
-2. Find the DigitalOcean offer and click the link to claim your $200 credit.
-3. Once logged into DigitalOcean, click **Create** -> **Droplets** (this is their name for a Virtual Machine).
-4. **Choose Region:** Pick a datacenter close to your target scraping region (e.g., New York or San Francisco) for faster page loads.
-5. **Choose Image:** Select **Ubuntu** (version 22.04 or 24.04 LTS).
-6. **Choose Size:** Select **Basic** -> **Regular** -> the **$6/month** tier (1GB RAM, 1 CPU). 
-7. **Authentication:** Select **Password** and create a strong root password (or use SSH keys if you prefer).
-8. Click **Create Droplet**. Once it spins up, copy the IP Address and SSH into it (`ssh root@<IP_ADDRESS>`).
+## 📁 Output Data
 
-### Option D: Oracle Cloud Always Free
-1. Sign up for an Oracle Cloud Free Tier account.
-2. Create an **Ampere A1 Compute (Virtual Machine)** instance running **Ubuntu 22.04**.
-3. Maximize the sliders to **4 OCPUs** and **24 GB Memory** (100% free forever).
+Data is saved simultaneously to two locations to prevent data loss:
+1. **Google Sheets:** Row-by-row live updates via `gspread`.
+2. **Local Excel File:** A `google_maps_leads.xlsx` file is safely compiled and saved locally when the script finishes or is safely stopped.
 
-### Step 2: Install Visual Desktop (GUI)
-Playwright requires a visual display. SSH into your server and install a lightweight desktop and Remote Desktop Protocol (RDP):
-```bash
-sudo apt update
-sudo apt install xfce4 xfce4-goodies -y
-sudo apt install xrdp -y
-sudo systemctl enable xrdp
-echo xfce4-session > ~/.xsession
-sudo service xrdp restart
-```
-Open port `3389` in your Oracle VCN. You can now use Microsoft Remote Desktop to visually log into the server.
-
-### Step 3: Telegram Remote Control
-Since you don't want to log into the server every time, use the included Telegram Bot!
-1. Get a bot token from `@BotFather` on Telegram.
-2. Open `telegram_bot.py` and paste your token at the top.
-3. Install the bot library: `pip install python-telegram-bot`
-4. Run the bot listener on your server: `python telegram_bot.py`
-5. From your phone, text your bot using any of the available commands below:
-
-### Available Telegram Commands
-
-**1. Start Scraping (`/scrape`)**
-Launches the memory-safe supervisor. You can pass any parameters directly into the text message just like a terminal!
-`/scrape --query "plumbers" --locality "in USA" --city "Sydney" --target 500`
-
-*Advanced Auto-Shutdown:* You can also pass an exact deadline to safely shut down the bot at a specific date and time:
-`/scrape --query "gyms" --city "Delhi" --target 1500 --end_date "2026-05-25" --end_time "17:00"`
-
-**2. Live Dashboard (`/status`)**
-Reads the real-time extraction heartbeat to tell you exactly how many leads have been secured and which business the scraper is looking at at that very second.
-
-**3. Dynamic Target Hot-Swap (`/new_target_update`)**
-Safely changes the lead target ceiling mid-extraction without restarting the script!
-`/new_target_update 750`
-
-**4. Stream Internal Terminal (`/logs`)**
-*(Requires stdout piping)* Tells the bot to stream the raw terminal logs straight to your chat so you can see Playwright or OpenRouter API outputs.
-
-**5. Missing Data Tracker (`/missing_websites`)**
-Instantly counts how many leads in your database are currently missing a website and sends you a `.txt` file containing their exact Client IDs for your records.
-
-**6. AI Auto-Fixer (`/fix_empty_website_urls`)**
-The ultimate data rescue tool. Automatically scans your database for any leads missing a website, boots up headless Playwright, visits their Google Maps listings, aggressively hunts for hidden website buttons using a bulletproof DOM-scanning fallback system, patches your live Google Sheet and local Excel file, and texts you the fixed `.xlsx` file when done!
-
-**7. Graceful Termination (`/stop`)**
-You can stop the script remotely at any time by texting `/stop`. The system will safely dump its cache, compile the local Excel file securely, and upload the `.xlsx` file straight into your Telegram chat instantly!
-
-### Step 4: Autonomous Control via Antigravity IDE
-Alternatively, install Antigravity IDE on the Ubuntu Desktop. Access it via Remote Desktop from your phone, and simply type: *"Run the scraper for Plumbers in Sydney."* The AI will execute the scripts, monitor the terminal, and handle the entire extraction autonomously.
+The output contains standard CRM fields (Name, Phone, Website, Email, Socials) alongside our proprietary fields (`AI Outreach Hook`, `Timings`, `Distributed Reviews`).

@@ -1,0 +1,21 @@
+{
+    "scraper": {
+        "max_review_scrolls": 50,
+        "max_reviews_extracted": 300,
+        "llm_api_timeout_seconds": 180,
+        "page_load_timeout_ms": 90000,
+        "element_wait_timeout_ms": 15000,
+        "gspread_max_retries": 5,
+        "feed_scroll_limit": 300
+    },
+    "runner": {
+        "default_chunk_size": 50,
+        "default_target_leads": 1500,
+        "crash_cooldown_seconds": 10,
+        "ram_reclaim_sleep_seconds": 3
+    },
+    "telegram_bot": {
+        "agent_smith_history_limit": 5,
+        "agent_smith_timeout_seconds": 180
+    }
+}

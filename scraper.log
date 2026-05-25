@@ -1,0 +1,1502 @@
+--- SCRAPE SESSION STARTED ---
+
+[MEMORY SAFE RUNNER] Launching Chromium (Targeting 50 new leads. Total extracted so far: 0/500)
+Starting scraper for query: 'Medanta Hospital in India Delhi'
+Targeting: 50 leads
+[INFO] Fetching historical data for deduplication...
+[INFO] Deduplication active: Loaded 83 unique historical leads.
+[INFO] Auto-detected next Client ID: 84 (Target Row: 85)
+[INFO] Google Sheets synced successfully. Target row 85 is empty. Real-time uploading enabled.
+
+=======================================================
+[1/50] ANALYZING LEAD: Medanta - The Medicity, Gurugram
+=======================================================
+  [System] Loading Google Maps listing (this may take a few seconds)...
+
+  [Google Maps] | Name        | Medanta - The Medicity, Gurugram
+  [Google Maps] | Phone       | +01244141414
+  [Google Maps] | Rating      | 4.2 (9,639 Reviews)
+  [Google Maps] | Breakdown   | Total: 9,639 (5 Stars: 6,754 | 4 Stars: 907 | 3 Stars: 320 | 2 Stars: 173 | 1 Stars: 1,485)
+  [Google Maps] | Reviews     | Pass 1: Extracting 'Most Relevant'...
+  [Google Maps] | Reviews     | Pass 2: Extracting 'Lowest Rating'...
+  [Google Maps] | Reviews     | Extracted 300 structured reviews.
+
+[DEBUG] --- PAYLOAD SENT TO LLM ---
+[1 Stars] "Hospital is super crowded expensive and not happy to take ayushman or other govt officials or insurance plans. Front desk handling ayushman cards or cghs cards lack patience or overworked. All floors work independently but keep sending each ?"
+---
+[5 Stars] "I would like to extend my sincere gratitude to the Entire team at Medanta Hospital for the Outstanding care and professionalism that I received during my visit. I especially want to Highlight Mr. Suraj in the Pharmacy and Health Check-Up ?"
+---
+[5 Stars] "I had the best of care and experience in Medanta. The doctors and nurses are very friendly and absolutely loving. The surgery was complicated but I had experienced hands on me who made sure I was treated well and recovered better. I?d recommend it to anyone and everyone around."
+---
+[5 Stars] "I had gone for a breast biopsy last week. My experience there was exemplary. From the time the appointments were fixed by ms Rachna, who followed up so diligently. She waited with me, took appt for the MRI ,made sure I met the doctors, And ?"
+---
+[5 Stars] "A special thanks to the GI team, especially Dr. Azhar, for the expert guidance, clear explanations, and compassionate approach throughout my treatment. His dedication and reassurance made a significant difference in my recovery journey. ?"
+---
+[5 Stars] "We recently had my wife admitted to Medanta Hospital for a urology-related surgery, and I would like to sincerely appreciate the exceptional care and professionalism we experienced throughout her stay. ?"
+---
+[5 Stars] "Anuj vashist and Ajit platinum desk ..
+
+I had a wonderful experience with Anuj and the platinum desk team. From the ?"
+---
+[3 Stars] "Dear Medanta Team,
+
+I would like to sincerely thank the entire team for the care and support ?"
+---
+[5 Stars] "We recently got an RFA procedure done for my husband at Medanta Hospital, and our overall experience was truly excellent. ?"
+---
+[3 Stars] "The Hospital is good overall. The cleanliness standards are maintained. There is enough seating area. One is advised to take appointments online via their helpline no after the first visit for regular treatment. Emergency cases are dealt ?"
+---
+[5 Stars] "The overall experience here was excellent especially the hospitality from the North East Front Desk and the incharge?s Mr Khamei, Skahshi and Rohan. Mr Khamei has been taking great care of us since the day we admitted. His kindness and ?"
+---
+[5 Stars] "Medanta ? The Medicity, Gurgaon is truly the best hospital for liver transplant. We are deeply grateful to Dr. AS Soin and the entire liver transplant team for their exceptional expertise, dedication, and compassionate care. Their ?"
+---
+[4 Stars] "Medanta The Medicity its a 1200 hundred bedded Multispeciality Hospital one of the best hospital in India
+With Advance technology
+Located in Gurgaon Sector 38"
+---
+[5 Stars] "Here?s a polished, positive experience you can use or tweak:
+
+My experience at Medanta Hospital was excellent. From the moment I arrived, the ?"
+---
+[5 Stars] "I had a great experience at this hospital. The doctors were very knowledgeable and explained everything clearly. The nursing staff was caring and attentive, and the facilities were clean and well-maintained. The treatment process was smooth ?"
+---
+[5 Stars] "I had a very positive experience at this hospital. The doctors were knowledgeable, patient, and explained the diagnosis and treatment clearly, which gave me a lot of confidence. The nursing staff was extremely caring, attentive, and ?"
+---
+[5 Stars] "We had great experience with Dr Praveen Chandra team, recently my father was admitted with cardiac attack. It was a critical case but doctor and his team did magnificent job. So grateful to Doctor,his team and Medanta Hospital in saving life of my father. Thank you so much."
+---
+[5 Stars] "Outstanding Care and Exceptional Expertise ? Dr. Bornali Datta, Pulmonologist (Medanta Hospital) ?"
+---
+[5 Stars] "Thanx to whole gyane team for providing me best support and care in my hospital stay . Special thanks to Dr Preeti Rastogi and team for giving me best child birth experience. During my tough journey off my pregnancy to delivery every ?"
+---
+[1 Stars] "I visited Medanta today with my father for his knee pain after a minor accident. We met Dr Vipin Chand Tyagi and the experience was genuinely shocking. After checking the knee, he asked for an X ray. Once the report came, we simply asked if ?"
+---
+[5 Stars] "I recently had an outstanding experience at Medanta - The Medicity in Gurgaon, where my wife underwent ENT surgery, and I cannot recommend this hospital highly enough! ?"
+---
+[5 Stars] "I, Manoj Vats, attendant of Mrs. Munni Sharma, am sharing my personal experiences with the doctors and hospital during my patient's treatment. I am deeply grateful to Dr. Preeti Rastogi and Dr. Esha Gupta for their compassionate care during ?"
+---
+[5 Stars] "I would like to share my experience at Medanta Hospital.on 24/2/2026. The doctors and all staffs were very professional, kind, and supportive , especially in ganeac nursing staff Kalyani Karua. Thank you for quality care I received?"
+---
+[5 Stars] "My mother was hospitalized at *Medanta, Gurgaon* for *gall bladder stone removal surgery* on *12th December 2025* and was discharged on *14th December 2025*. ?"
+---
+[5 Stars] "Incredible team at Medanta! From doctors to nursing staff and support teams.
+
+Huge shout out to Dr Gagan Gautam and his team (Dr Harshit, Dr Rohit, Dr ?"
+---
+[5 Stars] "Hospital staff are good .... Nursing incharge Ms mamta guliya are so good.... They all are responsive..... Cooperative...... Polite.....
+Staff nurse Dipali, priya, vandana are so good...... The calm and caring ?"
+---
+[5 Stars] "Had surgery as planned with nice post op experience. Doctor's visits were on time and explanatory and encouraging. Physio team was right after to ensure pre  and post op fitness. nursing staff was very caring avilable immediately in need. ?"
+---
+[5 Stars] "Very nice experience with medanta hospital .
+M/s . Mamta my nursing incharge is very sweet with us and my baby care taker miss. Kirti  is also so sweet with us and she take  proper care of my baby . ?"
+---
+[4 Stars] "Our delivery experience with Medanta was awesome. Dr Esha Gupta was so kind, approachable, available always for us. The care post delivery by the nursing team was also excellent."
+---
+[5 Stars] "?????????? (5/5)
+We had our father's CABG surgery at Medanta Gurugram and our overall experience has been excellent. ?"
+---
+[5 Stars] "My family would like to take this time out to extend our deepest gratitude for the way you and your ICU staff including Alim, took such great care of my father, Mr. Rajkumar Gupta, who was admitted in flor no 9, bed number 4918. ?"
+---
+[5 Stars] "Mamta Ma?am and Kriti have taken exceptional care of my newborn baby with so much love, patience, and dedication. Their gentle nature and constant support made us feel safe and comfortable during this special time. They treated my baby like ?"
+---
+[5 Stars] "The hospital staff were very kind and helpful. The doctors and nurses took good care of us. The service was very good, and we felt well supported.?. all the hospital staff were friendly and supportive. And also I would like to thank robotic ?"
+---
+[5 Stars] "Vikash  thank you so much for your help you are very patient person. Always smile supporting you are the best god bless always. ?"
+---
+[5 Stars] "I have to visit hospital for the treatment and surgery of my father. The services are of top notch. Cleanliness is excellent. It start from the entry where there a guide is there to navigate from alley to the services.. The behaviour of ?"
+---
+[5 Stars] "The Medicity Hospital was very good. The doctors were professional, knowledgeable, and took time to explain everything clearly. The nurses and support staff were caring and attentive, which made the stay comfortable. The hospital is clean, well-organized, and well-equipped. Overall, I am grateful for the care and support received."
+---
+[5 Stars] "excellent experience medanta hospital staff and  MS Mamta gulia nursing incharge cooperate in any problem and shortout in few second. And baby care staff kitri & Sarita check baby time to time and being best counselling for best feeding , ?"
+---
+[5 Stars] "I would like to express my sincere Gratitude to Mr. Suraj and the Entire staff of the Health Checkup Department at Medanta. ? ?"
+---
+[5 Stars] "Thanks Medanta hospital, thanks Dr Tejasvini and her team, thanks Sujeet and his floor management team. All of you make a wonderful team so committed and dedicated that one can feel extremely proud of  the Oncology department. Every morning ?"
+---
+[5 Stars] "I came here for my first child?s delivery.
+I would like to note the following points:
+1. The doctors (Dr Preeti) is a thorough professional from the first meeting to ?"
+---
+[5 Stars] "We had a very good experience throughout the pregnancy and delivery journey. Dr. Neha Gupta is extremely knowledgeable, calm, and supportive. She explained every stage clearly, addressed all our concerns patiently, and made us feel ?"
+---
+[1 Stars] "I do not trust the admission staff at Medanta Hospital. They can misguide patients. When I took my friend to Medanta, the admission staff told me that there was no general ward available for gastrointestinal patients and that the general ?"
+---
+[5 Stars] "Overall, my son (baby of Gurumayum Sarju Devi) received good care during his kidney surgery by Dr Shandip Kumar Sinha and the team. Since Dr Shandip is known for his interest in minimal intervention during any surgery, our son got operated ?"
+---
+[5 Stars] "10th Floor Cancer Institute
+
+Overall this is all a great hospital to be here. The team and doctors are much ?"
+---
+[5 Stars] "We are extremely grateful to Dr. T.J. Anthony and the entire team at Medanta?The Medicity, Gurugram, for the exceptional care they provided to our newborn. From the moment we arrived, we felt supported and reassured by their professionalism ?"
+---
+[1 Stars] "My wife took treatment at Medanta Hospital for one year (Feb 2025 ? Feb 2026). Doctors are excellent and highly professional. No complaints about medical treatment. ?"
+---
+[5 Stars] "The nursing staff and the GdA along with the Pantry staff are really good. They are well behaved and really helpful. Some of the Nursing staff Namely Kabool, Kirti, Suhita, Sayani etc are really helpful they were all there whenever i need ?"
+---
+[5 Stars] "Medanta Hospital: Excellence in Healthcare ServicesMedanta Hospital, located in India, is renowned for its excellent medical services and patient care. It offers a wide range of specialities, Advanced treatments, and modern Facilities, ?"
+---
+[5 Stars] "Extraordinary patient care and treatment by a team of outstanding doctors headed by Dr Adarsh Chaudhary and his team. Words seem inappropriate. The in patient care is also equally personal and the nurses and staff are always smiling which ?"
+---
+[5 Stars] "Our family is deeply grateful to Dr. Debabrata Mukherjee and his entire nephrology team at Medanta. From the first consultation to post-surgery care, the experience was efficient, timely, and incredibly human. Dr. Mukherjee?s compassion, ?"
+---
+[4 Stars] "I personally experienced that this time I have been admitted most of nursing staff was quite raw and un informed ,also unable to understand my needs. Doctor Neeraj Sharaf and his team have been doing a wonderful job .two three ?"
+---
+[5 Stars] "Dr.esha Gupta and team is a very experienced kind and patient.and very helpful nursing staff ms.sarita,kabool, suhita,Ravita was very cooperative carefully and incharge ms. mamta ma'am was very  helpful supportive and good behavior"
+---
+[1 Stars] "My experience at Medanta Hospital has been extremely frustrating and disappointing. Despite being a so-called ?world-class? hospital, the doctors here appear incompetent and completely disconnected from the patient?s actual problems.The ?"
+---
+[1 Stars] "If i could give negative stars, I would. This is the worst hospital ever. No staff really cares for the patient. They keep postponing the tests and reports. They make false promises. Mention wrong diagnosis. Thr patient will have to ask 5 ?"
+---
+[3 Stars] "Nursing staff are very supportive specifically for Twinkle(TL) and Nidhi and Priyanka are so  caring and experts as their domain. We wish them for their happy life and successful carrier ? ?"
+---
+[5 Stars] "The inpatient service was good overall. Mr Anil Kumar was very helpful in caring for my father. The other nursing officers, Miss Firoza and Priyanka were also very caring and helpful. And the TL Muhammad Ataullah explained the discharge ?"
+---
+[1 Stars] "I would also like to sincerely appreciate Dr. Raghav, Plastic Surgeon, and his entire medical team. They have given exceptional attention and care to the patient throughout this difficult time. Whenever we faced any issue or concern, they ?"
+---
+[4 Stars] "Overall, we were satisfied with the service and felt that most things were well taken care of. I would just like to mention one small concern at times, the service was a bit slow. Occasionally, requests were delayed, required multiple ?"
+---
+[5 Stars] "I recently went for a whole-body check-up at Medanta Hospital and had a very smooth and pleasant experience. A special mention goes to Mr Suraj , the Pharmacist, for him excellent Service. He was extremely polite, caring, and helpful ?"
+---
+[5 Stars] "The nursing staff was extremely cooperative and supportive. They took excellent care of Bhawna and ensured her comfort throughout. It was truly a wonderful experience with such dedicated and caring staff. ?"
+---
+[5 Stars] "I would like to express my sincere gratitude and appreciation to the entire Medanta Hospital team for the excellent care and support provided to us. special thanks to dr Pooja mithal , assist Manju mam gd staff rajni didi also very ?"
+---
+[2 Stars] "Pathetic experience disgusting staff... unsupported transport team. Transport staff is terrible they provided wheel chair to patient and left outside the lift lobby. I have took the patient from OPD to exit when I complained their manager ?"
+---
+[5 Stars] "We had a great experience at Medanta hospital on floor 6. The ER and 6th floor staff was very professional, competent and caring. We found the hospital processes to be very  organized and systematic. My mom appreciated the special care ?"
+---
+[5 Stars] "Excellent doctors, Both Dr Gagan Gautam  & Dr Gagandeep Talwar. Words fail in thanking them for taking great care. The staff, both nursing and service staff is very caring.  Thank you all so very much"
+---
+[5 Stars] "A big thank you to Dr. Abhinav Chabra and  Trishna Arora for their excellent support and guidance. Dr. Abhinav helped us throughout with clear advice, making the treatment process smooth and fast. Trishna was always ready to help, very ?"
+---
+[5 Stars] "????????????????
+
+I would like to express my heartfelt appreciation to the staff at Medanta ?"
+---
+[5 Stars] "I would like to express my sincere gratitude to Medanta Hospital, particularly the Health Checkup Department and Pharmacy team, for their outstanding service and Professionalism. ?"
+---
+[5 Stars] "My sincere Gratitude to Mr. Suraj and the Entire pharmacy staff at Medanta Hospital for their outstanding service and dedication. Mr. Suraj?s professionalism, Kindness, and willingness to go the extra Mile truly made a difference during my ?"
+---
+[5 Stars] "Hospital has a qualified,coperative doctors and staff,well managed,easy to talk,good response,,. especially doctor Pooja Mittal helps us beyond the limits,.The staff Ms Mamta Gulia incharge of nursing is very helpful and cooperative and ?"
+---
+[5 Stars] "Our experience at the Urology IPD has been outstanding. Dr. Aakriti went above and beyond to make sure my son Aditya?s procedure and recovery were handled with great care and attention. The nursing and housekeeping staff were equally ?"
+---
+[5 Stars] "Thanks for dr.pooja mittal and doctor T.J antony and all nursing staff careful and supportive.good and protective staff was excellent garima,dipali, Shanti good behaviour empethic and protective baby care I was very thankful nursing staff ?"
+---
+[5 Stars] "would like to express my sincere appreciation for the excellent work done by Sudhesh and Kanchan from the housekeeping team. They are both very dedicated, polite, and always maintain a high standard of cleanliness. Their attention to ?"
+---
+[5 Stars] "I recently went for a whole-body check-up at Medanta Hospital and had a very smooth and pleasant experience. A special mention goes to Ms. Sushmita, the coordinator, for her excellent service. She was extremely polite, caring, and helpful ?"
+---
+[4 Stars] "Treatment by Dr. Naresh Trehan and Team is excellent. My family is highly satisfied with treatment. However, management is very slow. Even after paying hefty amount, management is not up to the mark."
+---
+[1 Stars] "Medanta Or Government Hospital? I got confused. No respect for patients time, no meaning for taking early and paid appointments. They treat you as if you are some slaves who are bound to wait endlessly for seeing your doctor. Staffs do not ?"
+---
+[5 Stars] "Thanks for Dr.pooja or all nursing staff her guidance and extreme carefully all nursing staff post of delivery supportive baby care and baby doctor Antony and and his team was excellent and helpful. Support of incharge mamta mam, kabool, priya, jyoti and all staff was overall good and helpful
+Thank you"
+---
+[5 Stars] "I brought my mom here for her heart treatment with Dr. Kartikeya. Treatment was successful and going back home 100% cured. I am very  satisfied with the treatment here. Friendly Doctor and staff. Also If any patient from Northeast is ?"
+---
+[4 Stars] "It was an okay experience. Management is messy. Either they didn't come for sponge/clothes change at all or came at 4 AM. They don't let a patient have a sound sleep. Assistance was not provided even after multiple calls. Dietician takes ?"
+---
+[1 Stars] "This hospital is very bad; they would kill even a good person. The doctors are so careless that they don't care about the patients. I want to file a case against the doctors of this hospital. My father went there in such good condition and these people responded by making the case critical and he died 5 days later."
+---
+[5 Stars] "Possibly the best Annual health check up at Medanta. Harbir Singh was exceptional with his service. He was extremely proactive and ensured that I didn't spend a lot of time waiting for my turn. Thank you for a great experience."
+---
+[5 Stars] "When visited for the first time a surprise impression imparted on my part when experienced the hospitality and services. If to opined with humble suggestion as in some scenarios the the guidance and mode of  reception little deviated and ?"
+---
+[5 Stars] "I had a very positive experience at the hospital. The doctors, nurses, and support staff were respectful, attentive, and clearly dedicated to patient care. They explained everything clearly and made me feel comfortable and safe. I truly appreciate their hard work."
+---
+[5 Stars] "Compassionate care professional staff and efficient clean facilities/ kirti mam baby care ms. Mamta gulia she is the one of the best nursing incharge who ask the patient about the whether the patient having complaint about something else or not at every morning."
+---
+[1 Stars] "Irresponsible employees in RADIOLOGY department.
+Even on help desk Mr. Saurabh
+I have been asked to come in morning 8 AM to get MRI done and after visiting ?"
+---
+[3 Stars] "Hi All,
+
+My dad got admitted in this hospital on 10th night and discharged on 14th ?"
+---
+[5 Stars] "I delivered my baby through Medanta medicity under the doctors guidance of Ms. Pooja Mittal who gave complete guidance throughout my pregnancy journey and was supportive and knowledgable in every terms. Hospital staff is very helpful and ?"
+---
+[5 Stars] "Jessy nursing lead took care of all requirements. Ritu (floor lead) was sympathetic and supported us with our requests. Overall experience was very good and I would recommend the services."
+---
+[5 Stars] "I am sending to express my sincere Appreciation for the outstanding service And care provided by your staff, Especially Mr. Suraj Yadav. His kindness, Professionalism, and attentive nature and very humble made a significant and positive ?"
+---
+[5 Stars] "Good service provided by Medanta hospital Gurugram health department and shubham kumar"
+---
+[5 Stars] "Dr. pooja mittal and its all staff are so supportive and helping. My experience with medanta is very good. She is very experienced and polite with everyone.i really appreciate the whole team."
+---
+[5 Stars] "A heartfelt thanks to Medanta Hospital for their Excellent health checkup services and Well-organized pharmacy. Special thanks? to Mr. Suraj Yadav for his kindness, Professionalism, and Belpful attitude. Your support truly made the Experience smooth and Comforting. ??? ?"
+---
+[5 Stars] "I had gone to the hospital with diagnosis of dengue but was well taken care of and got reassured after meeting the treating doctor I.e. Dr. Sushila Kataria who is an excellent doctor and apart from that an excellent human being. She treats ?"
+---
+[2 Stars] "I was determined to give 1 star however the extra star is only for the good doctors at Medanta. The staff at Medanta Gurugram is extremely unprofessional probably think they are working in a government hospital, they dont even care about a ?"
+---
+[1 Stars] "Extremely bad experience with their dermatologist - Shelly Kapoor. Too fast and sort of rude. Also, their gastroenterologist - Smruti Rajan, not very helpful"
+---
+[1 Stars] "Iam dr Himanshu Aggarwal myself a rheumatologist in max hospital.. my son 4 year old had adenoidectomy on 7 th March 2026 at Medanta,,to my surprise I was wrongly charged by the hospital as they billed for maxilectomy which is a major ?"
+---
+[5 Stars] "Exceptional Healthcare Experience at Medanta Hospital
+
+I recently visited Medanta Hospital and was thoroughly impressed with the ?"
+---
+[4 Stars] "As being a regular patient of medanta the hospitality is good and caring. Quite satisfied with it to - sanju gda staff thankful of her precent and the other nursing staff they were quite helpful and clam Nature."
+---
+[5 Stars] "I visited medanta for a long time. I am getting my father treated here. The doctor treated very well and when I came here after long time, I came to know about the facilities of medanta app. The staff Vaishnavi guided me very well about ?"
+---
+[4 Stars] "found Very helping person Ningtinglung Kamei from Platinum Desk .
+Sorry to say we are  not receiving satisfactory support from most of the staff, except for the South Indian nurse, who has been truly helpful. People travel ?"
+---
+[1 Stars] "The management is extremely poor. The point of taking an appointment in advance is that the patient doesn't have to wait for too long for a consultation. We came 30 mins in advance of our appointment time, still made to wait for 2 hours. Also, the staff was very rude and uncourteous whenever we reached out about the wait time."
+---
+[4 Stars] "My Review of Medanta Hospital (Father?s Surgery Experience)
+
+I was with my father during his treatment at Medanta, and I want to share my ?"
+---
+[5 Stars] "The doctor took very good care of my typhoid and fever. The treatment was effective and I recovered well. Dr. Khushagra Gupta and his team was attentive and explained everything clearly. Grateful for the care and support.
+Thanks Medanta for the everything."
+---
+[5 Stars] "I would like to thanks the hospital staff for excellent care given to my wife. The hospital environment was very clean, hygenic, and friendly facilities provided by hopsital team. I would also like to thank  ms mamta-incharge, Sunta-sister, ?"
+---
+[5 Stars] "Medanta hospital is good hospital for treatment. We got nice treatment from here. All the doctor's and staff's are very good. Especially  we mentioning here 6th floor  staff's. They are very dedicated persons. They given the nice treatment ?"
+---
+[1 Stars] "Hello Friends!
+
+My recent experience with Dr. Deepak Keshav Bhangale and the Neurosciences team ?"
+---
+[5 Stars] "The Hospital is good overall. The cleanliness standards are maintained. There is enough seating area.This can be improved upon. Medanta pharmacy is present within the hospital. Parking for private vehicle is also available, but which is paid and should be made free of cost."
+---
+[1 Stars] "I have made more than 10 phone calls to their radiology department and was unable to get through every time. Staff is quite keen to book the appointment without having proper knowledge of tests etc. I was also assured call back numerous ?"
+---
+[2 Stars] "Consulted ENT specialist, as per App Medanta Gurgaon is paperless hospital, but in reality it's not, Booked appointment uploaded my previous medical documents, but had to present physical copies, Post surgery too , on Medanta app reports ?"
+---
+[5 Stars] "Dear sir / madam I am Lalit Mohan Dabral, retired Commandant BSF. Tday i have visited Medanta hospital and for my problem i met Miss Anjali the team member of Mr  Deepak Batra.i have found her very cooperative, helping and well mannered. i ?"
+---
+[1 Stars] "Based on our experience, probably the worst hospital you could take your loved one to.  Credentialed doctors did not follow standard of care.  Nursing staff did not pay attention to keeping the patient clean.  No respect for appointment times.  Bad bedside manner.  Made my mother?s condition worse rather than improved."
+---
+[5 Stars] "Very competent Doctors team ,cardiologist Dr Naresh Trehan, Dr R.R kasliwal , Dr jasjeet Singh Wasir (diabetes /endocrlgy), Dr Vikas Deswal(internal medicine).
+Moreover, the most dedicated nursing staff in vaccination Room on 9th floor, ?"
+---
+[4 Stars] "It was good but the nurses weren?t wearing mask. Btw All staffs were really kind and polite,
+One thing that I wasn?t happy with that the food given to patient was not hot, ?"
+---
+[1 Stars] "worst hospital in Delhi , Do not go for cancer treatment here , specially if you have even little sense that if your case is delayed it might cause serious consequences, the doctor after chemo said we must get to the hospital if the patient ?"
+---
+[5 Stars] "We came here for maternity admission.
+The post maternity care was exceptionally good, Ms Mamta Gulliya helped in supervision of the entire staff really well. Ms.Kirti, Ms.Sarita helped us very much in the baby care, their skill and expertise really made us feel comfortable."
+---
+[5 Stars] "The surgeon dr. Sudhir is good in his work. The hospital was all in all good, friendly staff, especially the nurses ms. Pooja and ms gharima were very good in their jobs, kudos to them. Cleaners were also good and friendly and good in their jobs. Heiginically perfect. So keep up the good work."
+---
+[5 Stars] "I m Dr Anu attendant of shweta sonkar
+I m really thankful to the medanta hospital gurgaon , My experiemce with this hospital is always great and fantastic. ?"
+---
+[5 Stars] "Location is bit far from airport. Staff are very helpful . Savya, Ataullah,Elbin , Ritu sre very much sincere and dedicated towards their work perfomance. Very nice service . ?"
+---
+[1 Stars] "The diagnostics were not very clear, faced many problems like no accountability, irresponsibility regarding insurance query by the tpa department, wastage of time during procedures, unnecessary time waste during discharge procedure ?"
+---
+[5 Stars] "Amazing surgeons and team in Medanta! Dr Preeti Rastogi, my gynaecologist, she is the best. Dr Isha who is so helpful. Staff is very kind and cooperative full of empathy. Highly recommend Medanta OBGY Department!"
+---
+[1 Stars] "Absolutely worse experience so far among top hospitals in country. There is queue at every step, asks for aadhar card, etc, long waiting times. Discharge process took entire day. Wont come to Medanta again unless I have to."
+---
+[5 Stars] "The services staff and facilities provided to us have been very satisfactory. We are happy with the Doctors and all the care taken by each of the nurses. Our every need and requirement was attended to well. Thanks a lot."
+---
+[5 Stars] "Medanta hospital is a good hospital. 5 th floor staff are all good. And Ms. Mamta Gulia nursing incharge also good and she take care of all patients.and baby care are also good. Kirti good care provide for my baby.  Thank you so much."
+---
+[5 Stars] "Mr Suraj has been a wonderful support in Getting my  health check up done in a very timely manner and without any hassles. He  was a great support throughout the process. Thanka a lot! Mr Suraj  and Medanta ??????"
+---
+[5 Stars] "Sushmita from patient care srrvuce team has helped me today in fast processing of all my tests. Somehow in the past it has taken a lot of time for me to get the corporate tests done but today with  the help of Sushmita i have been to get the tests done very fast l. She was really really very helpful."
+---
+[5 Stars] "A wonderful hospital. Its a multi speciality hospital. The hospital is well equipped and can handle all ailments in luding serious ones too. Doctors are very experienced. Latest machines and diognestic instruments are available. Its a self ?"
+---
+[5 Stars] "I had a Wonderful experience with Mr Suraj Yadavat Medanta Hospital. His Professionalism and compassionate care Made a Significant difference during my visit. He was Attentive, Knowledgeable, and went Above and beyond to Ensure my Comfort. Highly Recommend his Services!"
+---
+[5 Stars] "Very good experience ?Ms Ruby Joon best smiling coordinator n helpful in all respects. Dr Sharad Bedi is a Gem of a person n genius. All the best ? Also found Mr Deepak Gera Floor Manager equally important n helpful. ?"
+---
+[5 Stars] "The services provided by platinum desk under able leadership of Mr. Anuj vasisth and his team members like Mrs. Shakshi khurana, Mr. Ajit Singh and Lovely was superb and excellent. I have all the praise and appreciation for the care and ?"
+---
+[5 Stars] "Our experience at Medanta Hospital was truly wonderful. My mother, Mrs. Meenakshi Sarmah, received treatment here, and the Medanta team extended exceptional care and compassion throughout her stay. ?"
+---
+[5 Stars] "Staffs are so friendly. The services they provided are excellent. I like one of the staff the most which name is Anjali who worked in pulmonary billing department she helped me a lot which proper guidance, she provided me her internet ?"
+---
+[1 Stars] "We went to Dr. Sushila Kataria as my dad had problems in swallowing & eating. She dismissed it as anxiety. Despite paying so  much fee and waiting for so long,  she dismissed the issue saying that its nothing and just anxiety issue. When ?"
+---
+[5 Stars] "This time hospitalisation experience was good.
+Nursing staff is courteous and sincere specially Sh Ankit .Cleanliness was good"
+---
+[5 Stars] "The best hospital with the best doctors. My mom made a quick recovery post operation, and the nurses took care of her like family. Felt good to be in great professional hands. Thank you!"
+---
+[4 Stars] "Medanta in Gurugram epitomizes healthcare excellence with cutting-edge facilities and a stellar team of medical professionals. Its patient-centric approach ensures compassionate care, and the hospital's multidisciplinary specialties provide ?"
+---
+[5 Stars] "Hospital having nice facilities for patient as well as for attendant also.
+Lot of parking place
+Nice garden ?"
+---
+[5 Stars] "Just few points to share the experience at The Medanta. Attentive and friendly Staff like Miss Kabool, Miss Kirti, Miss Sapna, Incharge Ms Mamta and others helped a lot during the stay. Clean and hygiene facilities are available. Prompt and efficient Care provided  by doctors  and other staff."
+---
+[1 Stars] "This review is for Dr.Raman Kant Aggarwal ( Orthopaedic ) Highly unprofessional and egoistic person who doesn?t know how to converse with a patient . Told my Senior Citizen mother to apply a AFEEM lotion , and write a book with her small ?"
+---
+[3 Stars] "I requested a to add an alternative number or to change existing contact, and was told to visit the MS department physically to get it done. From 8th floor to ground floor. ?"
+---
+[5 Stars] "Very comfortable services. Proper observations. Dr. Preeti rastogi has guided me very well for my health. Support nursing staff ms. Vandhana and all other staff has given me proper care."
+---
+[5 Stars] "I have come to India different hospital before and service and medical was ok, at Mendata I am very happy with medical and all staff in general. What is not posssible other hospital it is possible in Mendata, I have stayed here two months and I am testimony for different cases. I come from Tanzania"
+---
+[1 Stars] "Before I begin, note that the 1 star I have given is for Medanta Labs in Medanta Medicity Gurgaon only and not for Medanta as a whole. ?"
+---
+[5 Stars] "The environment has been great. More of a healing heaven than a hospital. Thank you to the doctor and the supporting staff for their diligent efforts."
+---
+[5 Stars] "Shalu the staff nurse is very punctual, sincere, and her behaviour is a boost for recovery of patient. She deals everyone professionally"
+---
+[5 Stars] "All services is exllent thanks to Medanta hospital gurgaon health checkup diparment thanks o lot and very good Gud for mr shubham Kumar"
+---
+[5 Stars] "I Would like to extend my heartfelt gratitude to the Staff at Medanta Hospital for their Outstanding care and professionalism. A Special thank you to Mr. Suraj, whose Dedication, kindness, and support made a Significant difference in my ?"
+---
+[5 Stars] "I can?t wait to appreciate the warm hospitality and excellent guidance from Susmita, she was exceptional in her work and very much helpful to me on my  day in Medhanta Hospital Gurugram. I will never forget your warm welcome. ?"
+---
+[5 Stars] "Multiple counters arranged to facilitate fast service. All tests were completed with minimum waiting period.
+Assisting staff Ms.Sushmita has assisted me throughout the process with patience inspite of heavy rush on Saturday."
+---
+[5 Stars] "I had a very good experience in Medanta. Dr Priyanka Batra and Dr Medina were very professional and approachable. The nurses Sister Susama and Sister Donna were also very good. The services provided in Medanta were also top notch"
+---
+[1 Stars] "It's a good hospital because of Doctor's only. Doctor's are really good and cooperative. But that helps only the patient. ?"
+---
+[2 Stars] "Dr. Pawan rawal ( gastro)
+Worste experience with him he has no idea how to talk with patient. Need to improve his behaviour skills and humanity, i request to management please teach him behaviour skills."
+---
+[1 Stars] "I am writing to file a formal complaint regarding the conduct of Ms Swati (Coordinator of Dr Rajiv Parikh), during my visit on 30/07/2025. Her manner was unprofessional, rude and misbehaved. Her attitude was disrespectful not only to me but ?"
+---
+[1 Stars] "It took 10 hours to arrange blood for blood transfusion and no one is serious to verify the same which leads to waiting of patient for the whole night at 6th floor ?"
+---
+[1 Stars] "My Father?s Liver Transplant Experience at Medanta ? A Cautionary Tale
+
+It all began with hope when we approached Dr. A.S. Soin for my father?s liver ?"
+---
+[1 Stars] "Worst service
+World class worst service.
+They give the estimate and handover bill of just around double charge without concent of patient, & Dr. Change high cost medicine without informing."
+---
+[1 Stars] "Hospital facility get poor day by day now it's seen it is not a hospital it's corporate office complete corporate culture and staffs behaviour are worst but the best part is Doctor they are the best"
+---
+[1 Stars] "Good experience just problem was while patient was on bed in room and there machine stopped working and we called nurse she said it?s working? after we called doctor he instructed to immediately change it because machine was faulty ?"
+---
+[1 Stars] "I fixed my teeth in medanta hospital and I got two implants one of them failed, and The other one was good but after I got the crown, I find out the doctor did very sloppy job. Very horrible. And I am really disappointed I pay 159.737 ?"
+---
+[1 Stars] "Extremely disappointed with the careless and unprofessional attitude of the staff at Medanta Hospital during our recent experience for a colonoscopy procedure of my husband (advised by Dr. Sukrit Sud). Test was supposed to be conducted in ?"
+---
+[1 Stars] "Medanta is a very disappointing hospital. None of the staff members know how to talk to patients properly. The hospital is extremely expensive. Dr. Sabhyata Gupta?s consultation fee is ?2500, but we were not informed that she is available ?"
+---
+[1 Stars] "Doctor and nurses are very nice.
+Shortage of staff ie GD , ROOM CLEANER
+POOR SERVICE OF TPA DEPARTMENT AND IPD BILLING DEPARTMENT"
+---
+[1 Stars] "This center is good for Medical tests however the doctors in the center have no discipline. They will give appointments and go missing. It happened with me three times, when the gynaecs were either not there or wait times were too long ?"
+---
+[1 Stars] "I have been trying to book an online appointment at Medanta for the last two days, and the entire process has been nothing short of a nightmare. The hospital keeps pushing for their app, but the app simply does not work. Every time I try to ?"
+---
+[1 Stars] "I can't give less rating than that It is the worst hospital ever. I don't say doctors are bad they are professional but I recommend plse don't come to this hospital this hospital staff are worst if anyone not want to read then not but I must say the hospital is worst. The appointment is of 3pm and now it is 7pm no attention"
+---
+[1 Stars] "Worst hospital of India..doesn't care about their patients but just running money bank for their rich n irresponsible doctors. Because of the ignorance and reckless behavior of ?"
+---
+[1 Stars] "Our allotted  room( after taking payment )  was given to someone else . It?s been 2 hrs they are unable to locate a room . Biggest mistake , medanta is all hype . Please don?t waste your time here ."
+---
+[1 Stars] "Dear [Hospital Administrator/Management],
+I am writing to lodge a formal complaint regarding the extremely unprofessional and unacceptable conduct of Ms. Swati (Coordinator of Dr. Rajiv Parikh) during ?"
+---
+[1 Stars] "Dr. Vivek Sharma, Associate Director of the Radiology Department at Medanta Hospital, Gurugram, regarding an extremely distressing and unprofessional experience we had on 13th September 2025. ?"
+---
+[1 Stars] "This is the worst hospital I have seen ? the employees needs training how to talk to patient. If person is in panel then they will not see the patient. I had an appointment with pooja mittal a gynaecologist. When I reached there on my ?"
+---
+[1 Stars] "Medanta Gurgaon ruined my life. I am here after 9 years of my treatment(Surgery) to suggest you all to find a better hospital if you want to live a happy life."
+---
+[1 Stars] "Never visit medanta, my wife was admitted for Brain clote in neuro department under supervision of head of department Dr. Arun garg.
+Can anybody think that in 2 day of treatment in IPD, we never mate Dr. Garg he ?"
+---
+[1 Stars] "Many people don?t have an entry pass, yet they are being allowed to go in. We have requested many times, but we are not being allowed. Even in hospitals, there is discrimination ? I?ve never seen anything like this before."
+---
+[1 Stars] "The worst management hospital in india... infrastructure supper no doubt... but very poor service.... Every day there is a fight with the staffs....no rule and regulations.... inside all the seat where converted into bed...no place for ?"
+---
+[1 Stars] "Worst hospital, pathetic management, and systems, I think a roadside clinic is probably better managed than this hospital. I went to cardiology section with my mother in law that too with a special appointment (n reference) n i have to wait ?"
+---
+[1 Stars] "the online services are terrible. they will book paid appointments and make you wait for over an hour for the same. when you contact the coordinators for the same, they only ask you to wait further and do not provide with any assistance. ?"
+---
+[1 Stars] "I had a such terrible service from Dr Sukrit Sud, he prescribed so many analysises and couldn't give me exact diagnosis! And they just stopped answering!The doctor was rude and not attentive!"
+---
+[1 Stars] "You are greeted at admittance at Medanta in this manner. We were greeted in a room that was disorganized and still had the clothes of former patients on the sofa after 4 hours of waiting. Poorly behaved staff at the IPD admissions counter, ?"
+---
+[1 Stars] "A patient who is sick will fall even more sick at this hospital. My 75 year old mother has had to wait for more than an hour to meet the doctor because the coordinator didn't seem it fit to call and let her know that the doctor has started ?"
+---
+[1 Stars] "Very bad communication amongs staff, rude staff. No value given to appointment time. Overall worst experience I?ve ever had in an hospital"
+---
+[1 Stars] "I had a disappointing experience with Medanta Hospital's service and appointment process. I had a minor check-up scheduled with an orthopedic doctor. I was informed that the doctor would be available from 2:00 PM onwards, so we booked and ?"
+---
+[1 Stars] "Frustrated beyond measures in the way they have treated my senior citizen parents. Post hospitalization they have not even attended the patient nor they let any attendee visit the patient citing visiting hours. ?"
+---
+[1 Stars] "We had a very disappointing experience at Medanta Hospital?s emergency. We brought my mother-in-law in a critical condition, and the doctor advised immediate ICU admission. After making us wait, the emergency doctor informed us that no ICU ?"
+---
+[1 Stars] "I went for an OPD consultation for ENT. It has been more than 3 hours since I am waiting. The doctor is randomly calling patients without any sequence or order was. Extremely Poor management and all chaos. NEVER GO FOR OPD CONSULTATIONS TO MEDANTA"
+---
+[1 Stars] "Billing Staffs and help
+Desk staff are not providing proper information to Patient / Attendent  cause they confused where to go and what to do  doctors  counter staff only say to seat inspite of hearing issue and short out the problems"
+---
+[1 Stars] "The worst experience ever. Such a disaster going there. Even if you have 0.009% chances to survive please don't go into the emergency ward at this hospital. You will not survive for sure. They will make sure you pay a big ER charges bill ?"
+---
+[1 Stars] "I am a resident of Gurugram and have visited almost all big hospitals OPD for some thing or the other. I have to say that Medanta is the worst hospital i have ever been to by far for OPD. To start with the que at the elevator was till the ?"
+---
+[1 Stars] "Only top doctors are good, management is worse. No social distance or other care for COVID. Very crowded. Without such few top doctors medanta is nothing. Very worse staff organization I guess who is responsible for the management of ?"
+---
+[1 Stars] "Same TPA, other hospital asks for IDs and takes care of the rest.Medanta has a 12 page document for which : 1 you have to Chase the doctor to fill up four pages 2 They want main policy holder's photo 3 TPA / floor coordinators and others ?"
+---
+[1 Stars] "I wish I can give zero stars to this hospital..
+My relative was admitted at the general ward with 3 beds .. But the 2 other beds were empty ..I was the attendant so I was with my relative .. He was admitted ?"
+---
+[1 Stars] "No one help full specially staffs of help desk very rudely and unprofessional female staf very rudely talk if you asking any test report availability status , mri staff desk team never give confirm answer report availability if someone come ?"
+---
+[1 Stars] "Worst nursing staff. They are so negligent and incompetent. They would give wrong medicines if the patient and/or their attendant isn't vigilant. They don't know how to use needles. ?"
+---
+[1 Stars] "Pathetic and poor staff on helpdesk as well as on the complaint and feedback section. They are pulling down the image of the esteemed organisation.  Secondly bMore staff required in the IPD billing as the staff is overburdened and not able ?"
+---
+[1 Stars] "Dont ever go to Medanta.. They don't actually treat the patient but they extract as much money they could from patients and then never take responsibility for the wrong doing..!! One of my relative had a liver problem back in 2022 and ?"
+---
+[1 Stars] "Worst and pathetic behaviour in emergency room staff . lower staff was not cooperative ,miss behaviour rudely ,they don't care about it healthy and how much u pay for bed and checkup .they are coming only ? complete our shift that's sit ?"
+---
+[1 Stars] "Naam bade aur darshan khote !!
+If I could give negative star i would.
+Very poor and irresponsible team of management i/v/o radiological diagnosis. We ?"
+---
+[1 Stars] "This is a hospital where you are treated like guinea pigs in icu. The medical team lacks basic ethics of communicating with patient and family members. They donot bother to explain things to patient. They run full blown blood test without ?"
+---
+[1 Stars] "This is the worst hospital in delhi. One of my relatives had to undergo a surgical procedure here. The staff and security is totally unbearable. They have no empathy towards the patient or even the family. Only one person is allowed to go ?"
+---
+[1 Stars] "Worst doctor ever !! prescribed iron tablets empty stomach to a patient with liver cirrhosis and that led to a severe gastric trauma. Non Approachable"
+---
+[1 Stars] "Had the worst experience at Medanta this time. The Doctor, we were admitted under, never once visited in 3 days we spent here. Blood samples couldnt be collected after multiple attempts. Wrong claim forms sent to insurance for pre ?"
+---
+[1 Stars] "Worst experience we went there for my grandmother treatment she have ECHS card along with referral from ECHS Polyclinic but they charge money She had abdominal pain from few days but they refuse to treat her in emergency . They ask money ?"
+---
+[1 Stars] "Pathetic experience( kindly note: my experience is perosnal and not for all of OPD or other  Hospital facilities), travelled 2 hours , reached in time, still afterwards waited for 2 hours .Even then got only video call with the High profile ?"
+---
+[1 Stars] "Sharing image of worst emergency guard of medanta We went to Medanta Emergency late at night as my father had a serious health issue. One of the emergency staff (the guy handling entry and forms) was extremely rude and insensitive ?"
+---
+[1 Stars] "Very bad experience in Medanta Medicity Gurgaon during discharge. Patient through out from room at 11am and discharge at 8:15 pm  during that time all medical staff doesn?t give correct detail about discharge. And wrong information share ?"
+---
+[1 Stars] "1-My patient was told not to eat and drink after 6 am as his procedure was scheduled at 8 am but we got call at 8:45 .We went to IR room at sharp 9 am and waited outside for two hours whereas that procedure was of 15 minutes.On enquiring ?"
+---
+[1 Stars] "Patient ID: MM03059045
+Doctor Assigned: Ms. Manisha Jain
+Our experience at Medanta was extremely disappointing. The doctor assigned to ?"
+---
+[1 Stars] "Dr AS Soin and his Team kill!d my Father 6 months ,sucked out money ,quoted 24lakhs for Liver transplant and charged something that we are in generational debt now! ?"
+---
+[1 Stars] "On 9th floor,sister shravani ?behaving very rude and non corporating,as a doctor i experienced this type of behavior from her than what type of behavior she delivers to the common people ,pathetic,,medanta need to maintain their brand name otherwise its useless"
+---
+[1 Stars] "One of the pathetic hospital in terms of security, unnecessary chaos
+Food not allowed , one person at a time,
+Attendant have to leave patients alone due to this. ?"
+---
+[1 Stars] "Dr. Vinay Kunar Singal is Late by an hour even after advance appointment. No one bothers to care about this. ?"
+---
+[1 Stars] "Worst ever experience. I believe the staff is specially trained to behave rudelywitj the families and patients  for them patients are just money minting machine and does not care for the age ailment or even contains they are under.. all the ?"
+---
+[1 Stars] "I almost lost my father, all thanks to Dr Adarsh and his team!!
+
+Short overview: He is probably too busy to care. His secratary Vipin doesn't ?"
+---
+[1 Stars] "I highly thankful to Dr preet mohan and all the team for best & satisfactory services during surgery"
+---
+[1 Stars] "Admitted by 1:30 pm till 8 pm no action taken on any of our complaint. Patient bed panel not working, changed bed but again it's defective panel not working, nursing staff unable to fix cannula pricked multiple times which caused severe ?"
+---
+[1 Stars] "Too frustrating experience  this time with so called reputated Medanta Gurgaon . The condition of the management staff is deteoriating day by day. Not worth spending so much  money with such experience ?"
+---
+[1 Stars] "SHOCKINGLY POOR EXPERIENCE at Medanta Hospital, Gurgaon ? Irresponsible & Unsafe ?"
+---
+[1 Stars] "THE DOCTOR WAS 4 HOURS LATE AND ASKED US TO CANCEL THE APPOINTMENT! MISMANAGEMENT AND RUDE DOCTOR! ?"
+---
+[1 Stars] "Recently my relative was admitted in Medanta Hospital Gurgaon and it has turned into a nightmare. She was  admitted for a brain tumour surgery?she walked in perfectly stable, with all vitals normal. But what happened after the surgery was ?"
+---
+[1 Stars] "This is a very dilapidated hospital, the staff here behave very badly with the patients and their colleagues, there is nothing in the name of facilities and they are only concerned with money."
+---
+[1 Stars] "No doubt Doctors are good & experience here.. But other services are not good enough for the charges they apply & values to doctors. Need to improve alot with quality services, especially lower staffs in patient wards where services are really poor. Very Expensive hospital where patient will be treated on pure trial & error basis."
+---
+[1 Stars] "Poor internal coordination and medical oversight. Very bad.
+
+We admitted my father-in-law for CKD treatment at Medanta, expecting ?"
+---
+[1 Stars] "Except Doctor everthing is rotten. Billing, report collection, security, appointment system.
+They admit you but make your relatives running across 14 floors the whole day ?"
+---
+[1 Stars] "Been waiting for ultrasound for last 3 hours. Such a big hospital but has got just 1 ultrasound machine and have waiting of more than 5 hours if you walk in. What a pathetic service by Medanta at such high cost."
+---
+[1 Stars] "Unfortunately staff do not support after discharge. Waiting from last 3 hours my 8 months kid not discharged till now. Despite paying all dues. Pathetic situation no support"
+---
+[1 Stars] "Not satisfied at billing counter with sadahana yadav taking more time i am waiting for last 30 minutes she is very slow"
+---
+[1 Stars] "They are wasting time of patience.  My appointment time was 1 pm and I reached at 12:40 still I waited for 2.5 hours."
+---
+[1 Stars] "Worst experience ever. Paid 3 lac for a polyp removal and don?t think they will treat you like an informed patient. They will not tell you anything, all inexperienced students will see the case and not even present your history to the ?"
+---
+[1 Stars] "My brother went into liver and kidney failure in this hospital and these people did not know how they ruined his condition and he got black fungus and these people looted 65 lakh rupees and he died within 45 days, there is a lot of looting in this hospital"
+---
+[1 Stars] "I had a very disappointing experience at Medanta. The staff was extremely rude and uncooperative throughout our visit. After waiting over an hour and paying a significant amount for the consultation, the doctor barely gave us two minutes. ?"
+---
+[1 Stars] "Bad services bad behaviour doctor don't visit in hospital total time waste staff behaviour very poor"
+---
+[1 Stars] "My experience at the hospital was incredibly frustrating. The doctors were hardly ever available to answer any of my questions, and it felt like the focus was more on money than on patient care. The quality of food they provided was ?"
+---
+[1 Stars] "It was a painful experience & agony we as a family gone through the whole Jan & Feb '25 month. My father was diagnosed a serious Liver disease and TARE procedure was carried-out. Such a critical & an expensive treatment, however, as a ?"
+---
+[1 Stars] "Very poor service,even don't take  care of patients, poor management"
+---
+[1 Stars] "I came here only for the doctor..
+Room services are pathetic..
+I faced issued everyday..complained but not resolved... ?"
+---
+[1 Stars] "It's one of the pathetic hospital hospital, only for cutting to the patient. Staff and doctor are very rude to the patient attend and even staffs of the hospital is not qualified for their for and irresponsible. Doctor who operated they ?"
+---
+[1 Stars] "Dr. SHYAM BANSAL has been checking and prescribing my dad's kidney issues for over 2 weeks. He didn't remember what he had prescribed and was unable to tell why such prescription has been made. ?"
+---
+[1 Stars] "Worst experience having here in medanta, Most pathetic doctor vinay goyal (neurology)
+Most rude person batameez even with patients & attendents doesn't even explain ?"
+---
+[1 Stars] "No star for the service of medanta the medicity.
+Refer case handle like a normal case in the medanta.
+Very bad service of the staff and behavior also (specifically abhishek in the financial desk very bad behavior)"
+---
+[1 Stars] "This hospital has shown an extreme lack of care and professionalism in their treatment of my friend's family member. Despite being a large and well-known institution, their medical staff were negligent and incompetent. The doctors failed to ?"
+---
+[1 Stars] "Very disappointed with their service.
+The place was overcrowded with people waiting for the 9 am appointment until 1 pm. ?"
+---
+[1 Stars] "The online cardiology consultation service for my father was unsatisfactory.  The physician failed to respond to calls and messages, resulting in inadequate care.  This institution appears to prioritize profit over patient well-being."
+---
+[1 Stars] "Very very bad service for International patients. They are simply not professionals!"
+---
+[1 Stars] "Every thing was okay, but at last when they were supposed to collect blood they got it done by amature nurse whose work is to guide people where to go and that was painful and cause nerve puncture. blood have spread inside skin."
+---
+[1 Stars] "The emergency room treats you like a customer sticking medicine which isn?t even required. They behave very unprofessionally that I had to tell them the list of test done when I (the patient) requested the reports while getting discharged ?"
+---
+[1 Stars] "I went for Female annual health checkup. My experience was very bad.
+It included two appointments one with a general physician and one with a gynaecologist. Both doctors were very unprofessional and rude. While my consultation ?"
+---
+[1 Stars] "Very worst service by ER emergency doctors. Never seen such a worst management where MBBS MD doctors blame each other to see the patients in emergency. Lack of nurses in ER and 1 nurse has to look 5 patients at a time. How could the nurse ?"
+---
+[1 Stars] "The Dermatologist Ms Kolin has taken the payment for an online consultation and then disappeared."
+---
+[1 Stars] "I want to start with the note that my father is still in ICU and I am writing this review taking the risk that is associated with calling out this extremely pathetic hospital. ?"
+---
+[1 Stars] "How it has been rated best private hospital. Same on management.Dr terhan what r u doing ....no one cares after by pass surgery to patient. No doctor talk to attendent. Your hospital only likes to make patience ill/infected and earn huge ?"
+---
+[1 Stars] "The hospital's overall experience except the doctor team has been worst... specially the security staff. They act like goons and treat the patients and attendees as the goon treats. Ridiculous, pathetic, miserable.They should be immediately ?"
+---
+[1 Stars] "Having paid 19000 for a wellness package the wellness cafeteria shankar singh refused to serve a tea apart from coffee for the patient , simply pathetic"
+---
+[1 Stars] "Mk senapati ( urologist) rude behaviour he didn?t listened my concerns after requesting him for two day?s he referred to neurologist!
+Me nd my patient were harassed , cleaning department careless.
+Dr.KV ANAND SO cooperative nursing staff cooperated well specially in night"
+---
+[1 Stars] "This hospital is running over crowded.Dialysis center has not enough resources according to patients strength.they
+Only meant money. At a time 3 machine are under breakdown."
+---
+[1 Stars] "Very costly Hospital and very costly cafeteria..
+2 tea cost INR 90 /-
+Nurses and staff are very rude. ?"
+---
+[1 Stars] "Plz don't go to this hospital if u love your life. The doctors don't care about their patients, rather they only care about their money and reputation. I lost my sister because of the doctors negligence and carelessness. Dr Rajesh puri, dr ?"
+---
+[1 Stars] "Very pathetic experience my uncle died because of them ,they won?t don?t give proper medication. Even in ICU it won?t look like ICU all staff enjoy and only fills the paper nothing else. When my uncle came to hospital he was fine walking ?"
+---
+[1 Stars] "Not good experience my mom treatment is not good here this hospital only worry about money not your lifes"
+---
+[1 Stars] "Hello dear respect Dr. Naresh Trehan. I see your hospital name really nice  before sorry sey sir but you need to take care fast your staff  then you can care patient.you need please teach  your staff nurses  In-charge Mrs ?. ?"
+---
+[1 Stars] "Pathetic services and inhuman staff. It was a nightmare, getting my father treated here, whom I lost. Even after, my father passed away and breathed his last in front of all, main target of the hospital staff was to get him to the ventilator so that extra money can be made. All in all, if possible please stay away..."
+---
+[1 Stars] "First and worst experience ever at Medanta Medicity, Gurugram.I am Dr. Ratnesh Kumar. I brought my grandmother (a senior citizen) from Patna to Gurugram for an OPD consultation and admission after inquiring about everything from OPD to ?"
+---
+[1 Stars] "Dear,
+Great infrastructure.
+Good doctors ?"
+---
+[1 Stars] "One of the most pathetic experience I had at this hospital.
+It is a money making business and not a genuine healthcare centre. ?"
+---
+[1 Stars] "Good infrastructure, worst appointment. There is no systemic slot and queue even if they give you an appointment date/time. The assistant queues anyone he wants. I waited for more than 6 hours at hospital. Even for video consultation I had to wait more than 1.5h because they just kept extending time without any definite slot."
+---
+[1 Stars] "Losing a loved one, especially in such circumstances, is an unimaginable pain, and I can understand their frustration and sorrow with the situation at Medanta Hospital, under the care of Dr. Rajesh Puri and his team. What they have ?"
+---
+[1 Stars] "My mother could have been saved  if medanta team could have been more vigilant  empathetic and quick proactive in their treatment instead I observe leniency unempathetic and unhelpful attitude..feedback shared @medanta.org"
+---
+[1 Stars] "A waiter in a restaurant is allowed more accountability for the cust9mers than the doctors at Medanta. It is basically a 3rd grade hospitality concern with a doctor thrown in. The only bright spark here was the treatment by the doctor. ?"
+---
+[1 Stars] "extreme lack of professionalism from the staff. People come from far flung areas and pay the hefty amount only to be mistreated by their ill-mannered staff especially cardiology department. Hotilal behaves like he's the boss even people in ?"
+---
+[1 Stars] "This hospital is not for everyone. No kindness and support given to people who travel with patients from other cities/states for high risk treatment. Poor services given to the Armed forces family they just need  large sum of money to ?"
+---
+[1 Stars] "Very poor knowledge of doctors they don't have expertise in his concerning subject. They know about only how to make more money from patients.
+I will not suggest to anyone for this hospital."
+---
+[1 Stars] "I would like to share the worst experience anyone could have where we lost our young family member due to PURE NEGLIGENCE of not just a doctor it's a TEAM OF DOCTORS every single one of them was irresponsible. We have learnt if the hospital ?"
+---
+[1 Stars] "Highly disappointed with the Team Medanta and their services, after knowing patient is high risk in critical condition has travelled from Dehradun for treatment and admission. After consulting the Medanta OPD doctor and he gave approval,the ?"
+---
+[1 Stars] "Worst hospital I ever came across. I was admitted in emergency and no one was there to attend me for over 4 hours. Hospitals are supposed to be sanitised especially such big hospitals where they are charging you so much. The nurse who took ?"
+---
+[1 Stars] "The hospital has many issues regarding availability of facilities, lack of proper guidance to patient and patient attendants, long waiting list for tests, and hopeless service. Even the simple lift system is a mess. It is better to visit ?"
+---
+[1 Stars] "The doctors are really good and polite but it ends there. From nurses to the billing staff and the counter technicians are the worst ever. Govt hospitals is heaven compared to Medanta. We had the worst experience. The discharge process was ?"
+---
+[1 Stars] "Admitted a family member today. Had poor experience during the admission. After a time consuming paper work, the person admitting entered wrong details due to which the patient was wrongly taken to precath lab instead of the room. The staff ?"
+---
+[1 Stars] "My father was suffering from pancreatitis earlier treated in fortis hospital but we thought to take him to gastroenterology specialist So On 1st of august we went to dr randhir sood clinic in defence colony there he checked my father and ?"
+---
+[1 Stars] "Really disappointed to see condition of this hospital. I had to get CT coronary angio done. Fixed an appointment at 4.15 pm. It took almost 30 minutes to pay for angio. Another 40 minutes to get my appointment registered and then I am told ?"
+---
+[1 Stars] "In some emergency i had a video call with dermatologist. Doctor checked well. But it's been 16 days i haven't received any prescription in written even i have made a request on the call that give detail in text on WhatsApp. Even after 7-8 ?"
+---
+[1 Stars] "Dr Rajesh puri and his team are responsible for the death of my daughter. They didn't give her any treatment and kept on giving her pain killers only despite knowing her disease. They also kept on ordering more and more test for only making ?"
+---
+[1 Stars] "My sister, a heart patient since birth , was operated by Dr. Anil bhan in this hospital , after which she could never recover and passed away 9 months later on 19 may. These people always kept delaying her appointment after operation and ?"
+---
+[1 Stars] "Had open heart surgery done for father by great doctor(didn't want to name it here) but problem is with staffs(Nursing,GDA,Housekeeping,Security) they seems clueless how to take care of patient & family member.I'll like to quote some gross ?"
+---
+[1 Stars] "These guys are insensitive and show no empathy. Even after we came as an emergency case, where my partner had a penile injury, they made us wait. After the doctor told me what has happened, I normally asked if he was sure, to which he ?"
+---
+[1 Stars] "I wish I could leave a negative review for this hospital. My brother underwent varicose surgery here almost 20 days ago. On Tuesday, I booked a follow-up call with Dr. Rajiv Parikh's coordinator. Since the doctor's availability was ?"
+---
+[1 Stars] "I lost my father due to Dr's unprofessionalism and casual approach. It was an nightmare experience for whole family also my health detoriate due to the bad experience. Please don't consider Medanta for any serious illness.. ?"
+---
+[1 Stars] "I had a deeply disappointing experience at Medanta Hospital with Dr. Vivek Dahiya. Despite the hospital's reputation, my consultation was rushed and dismissive. Dr. Dahiya failed to correctly diagnose the actual cause of my knee pain, which ?"
+---
+[1 Stars] "Mr. Ankit Sharma in OPD is highly unprofessional and unhelpful.
+I had a corporate package booked and everything was going smooth. He decided to intervene and take my file. He then kept saying that he would get our tests done ?"
+---
+[1 Stars] "Except the fact that Dr Susheela Kataria was of great help and took personal care nothing great to write home about. She is a great physician. ?"
+---
+[1 Stars] "Right now Medanta is just cash accepting machine.
+Staff doesn?t care for patients.
+We admitted our patient on 2nd oct and get discharge on 25th oct after getting ?"
+---
+[1 Stars] "Worst service I have ever faced.
+It's like "Naam bade Darshan chote". Their staffs are not active and unprofessional. Every time your time will be wasted due to their laziness and ?"
+---
+[1 Stars] "Terrible experience. Spent 5 hours waiting for the doctor, had an appointment and still had to return without seeing the doctor. ?"
+---
+[1 Stars] "Super unfriendly staff. Especially at PET CT RADIOLOGY DEPT. Doctors are good but but the staff doesn?t even know how to talk to a patient also runs away from work. I have been struggling since two days with my ill father because of them. ?"
+---
+[1 Stars] "Not good experience. Medanta is business. Read ahead if you want to know more why I think so. ?"
+---
+[1 Stars] "Process is quite slow here, i came for endoscopy of my mother and it took 7 hrs altogether.
+Report was shared after 1 and half hr and that to after multiple follow ups ?"
+---
+[1 Stars] "Worst facilities for empanelled patient, I called them and ask for MRI they told me  6 months wating period because of echs pannel. And than again I called them as a cash patient than they are ok to give me a appointment in next two days, ?"
+---
+[1 Stars] "Worst hospital in India. Its a money making factory. They charge so much as compared to the services provided. The patient admitted in the ipd section has to wait at least for 4-5 hours even for small procedures. They don?t care of ?"
+---
+[1 Stars] "The most horrible care. Negligence on multiple levels. They are not skilled in procedures, and it does not seem that the doctors here understand medicine. My aunt had a pleural effusion, and they did not put a chest tube for 12 hours. Then ?"
+---
+[1 Stars] "They show their back when needed. Money is no concern but didn't entertain the patient in need. They Preferred providing online treatment saying beds are not available. My worst experience in the time of Covid. This hospital is only for ?"
+---
+[1 Stars] "Today, June 10, 2023, we arrived in Delhi airport in the morning, and my friend got ill from severe vomiting and drowsiness  And then went to the Medanta airport clinic, where the doctor recommended the patient to their main location in ?"
+---
+[1 Stars] "I don't wish to give a single star waiting from more than four hours for admission to get a room but still waiting here now don't know further experience of two days stay here buy definitely will submit the two days stay details and review ?"
+---
+[1 Stars] "Ruined my surgery for removing the Nevus on my cheek (surgery opened my wound)
+Still facing the consequences of the surgery
+Visiting them after the surgery and they did not care ?"
+---
+[1 Stars] "I have no issues with any doctor in the hospital.
+My first issue is that the app doesn?t work at all.
+The website is not responsive, I can?t scroll on it, and neither can I book a ?"
+---
+[1 Stars] "Awful experience.
+They didn't allow attendant with patients for orthopaedic section. Doctor doesn't visit patients and call attendants to come and meet doctor. Doctors behaves ?"
+-----------------------------------
+
+  [Google Maps] | Reviews     | Generating LLM outreach analysis...
+  [Gemini API] Error: 429 - {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 55.01717192s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "model": "gemini-2.5-flash",
+              "location": "global"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "55s"
+      }
+    ]
+  }
+}
+
+  [OpenRouter API] Falling back to OpenRouter...
+  [OpenRouter API] Successfully generated using openai/gpt-oss-120b:free.
+
+[DEBUG] --- LLM RESPONSE ---
+**Key Themes from Medanta Google?Maps Reviews**  | Category | Frequency / Weight | Representative Issues / Praise | |----------|-------------------|--------------------------------| | **Positive Core** | ~45% of total reviews (?150?180 5?star entries) | ? Specialist doctors consistently praised (e.g., Dr. Soin, Dr. Preeti Rastogi, Dr. Gagan Gautam). <br>? Nursing staff (Ms. Mamta, Kirti, Kabool, etc.) highlighted for compassion and responsiveness. <br>? ?Health?Check?up?, ?Pharmacy?, ?Platinum Desk?, and ?Front?Desk? teams receive specific thank?yous for fast, friendly service. <br>? Cleanliness, modern facilities, advanced tech, and overall ?hospitality? often noted. | | **Critical Pain Points** | ~55% (?180?200 reviews) | 1. **Appointment & Scheduling Dysfunction** ? multiple reviews cite broken online booking, missed slots, chaotic OPD queues, 2?4?hr waits despite appointments, no real?time slot visibility. <br>2. **Front?Desk / Admission Bottlenecks** ? staff described as rude, unhelpful, mis?directing patients, long registration, errors in paperwork, lack of ?single?point? guidance. <br>3. **Billing & Insurance/TPA Friction** ? unclear charges, double?billing, delayed insurance approvals, excessive paperwork, ?12?page? forms, and complaints that staff cannot answer queries. <br>4. **Internal Coordination / Communication Gaps** ? patients forced to run between floors, inconsistent information from nurses vs doctors, poor hand?off at discharge, delayed test results. <br>5. **Digital Experience Deficiencies** ? non?functional app/website, inability to book tests, lack of patient portal for reports, poor UX on ?Medanta app?, broken online payment flow. <br>6. **Staff Attitude & Training** ? repeated mentions of rude, dismissive, or unempathetic front?desk, security, radiology, and housekeeping staff. | | **Operational Bottlenecks (high?impact)** | | ? **No unified patient journey platform** ? every touchpoint (appointment, check?in, labs, imaging, pharmacy, discharge) is siloed, causing repetitive data entry and ?run?around?. <br>? **Legacy backend systems** ? front?desk handling of Ayushman/TPA cards described as ?overworked, lack patience?, indicating manual verification. <br>? **Inconsistent UI/UX across channels** ? website, mobile app, phone triage all give contradictory information (e.g., ?paperless? claim vs reality). <br>? **Lack of real?time queuing & analytics** ? staff cannot predict load, leading to overcrowding and staff overload. |  ---  ### Strategic Digital Solution Outline for Medanta  | Goal | Targeted Issue | Recommended Web/Digital Upgrade | KPI Impact | |------|----------------|--------------------------------|------------| | **1. Streamlined Appointment & Queue Management** | Broken online booking, missed slots, OPD chaos | ? Deploy a **centralised, AI?driven scheduling engine** with real?time slot visibility, auto?reminders, and self?service rescheduling (mobile/web). <br>? Integrate **virtual waiting room** that pushes queue updates via SMS/WhatsApp. | Reduce average wait?time from 2?4?h to <30?min; ? appointment?completion rate >95%. | | **2. Unified Patient Journey Portal** | Disjointed front?desk, paperwork errors, multi?floor coordination | ? Build a **Patient Experience Platform (PEP)** that consolidates registration, insurance verification (Ayushman/TPA), pre?admission forms, and discharge checklists. <br>? Single Sign?On (SSO) with existing EMR for read?only clinical data, but separate UI for admin flow. | Cut registration errors by >80%; reduce admission time from 2?h to ?30?min. | | **3. Transparent Billing & Insurance Hub** | Double?billing, unclear costs, 12?page forms | ? Implement a **billing transparency dashboard** showing itemised charges, insurance coverage, and real?time claim status. <br>? Auto?populate insurance data via API to eliminate manual entry. | Lower billing disputes by >70%; improve patient satisfaction score for ?financial services? to ?4.5/5. | | **4. Integrated Clinical & Support Communications** | Inconsistent info from nurses, doctors, discharge, labs | ? Deploy a **secure, omnichannel messaging layer** (chat, SMS, push) tied to patient ID, enabling nurses/physicians to send status updates, test results, and discharge instructions. <br>? Add a **digital ?care?team board?** visible to patient/attendant. | Reduce ?lost information? complaints by >85%; increase Net Promoter Score (NPS) for communication to ?50. | | **5. Revamped Public?Facing Web & Mobile UX** | Non?functional app/website, misinformation, poor navigation | ? Redesign website with **clear navigation hierarchy** (departments ? doctors ? services ? booking). <br>? Build a **progressive web app (PWA)** that works offline, loads <2?s on 3G, and includes: <br>  ??- Doctor profiles with verified credentials <br>  ??- Real?time facility map (floors, parking, entry points) <br>  ??- FAQ bots for insurance, parking, and COVID policies. | Increase site conversion (appointment bookings) by 30%; reduce bounce rate to <25%; improve app rating ?4.5 stars. | | **6. Staff Training & Knowledge Base** | Rude/untrained front?desk, security, radiology staff | ? Create an **internal LMS** integrated into the portal with micro?learning modules on patient etiquette, policy handling, and system use. <br>? Provide **real?time support widgets** for staff (e.g., ?how to verify Ayushman card?). | Staff satisfaction ?; frontline error rate ? 60%; indirect lift in patient?perceived empathy scores. |  ---  ### Pitch Angle (Data?Driven Hook)  > **?Medanta?s reputation is anchored in world?class physicians, yet 55?% of its Google reviews flag systemic friction?appointment chaos, opaque billing, and a broken digital front?door. Our agency will redesign Medanta?s patient?facing ecosystem into a single, AI?powered portal that links scheduling, insurance verification, real?time queue updates, and transparent billing?all wrapped in a fast, mobile?first website that actually works. The result: cut average OPD wait times from hours to minutes, halve registration errors, and boost financial?service satisfaction to >4.5/5?directly turning negative reviews into five?star experiences and protecting the hospital?s premium brand.?**
+----------------------------
+
+  [Google Maps] | Overview    | **Key Themes from Medanta Google?Maps Reviews**  | Category | Frequency / Weight | Representative Is...
+  [Google Maps] | Timings     | Monday: Open 24 hours | Tuesday, (Eid al-Adha): Open 24 hours, Hours might differ | Wednesday, (Eid ...
+  [Google Maps] | Website     | https://www.medanta.org/hospitals-near-me/gurugram-hospital?utm_source=google&utm_medium=gmb
+  [Google Maps] | Address     | Medanta- The Medicity, CH Baktawar Singh Rd, Medicity, Islampur Colony, Sector 38, Gurugram, Haryana 122001
+      [LLM Fallback] Standard parsing tripped. Engaging global OpenRouter cascade...
+      [LLM Fallback] Successfully parsed with openai/gpt-oss-120b:free: Locality='CH Baktawar Singh Rd, Medicity, Islampur Colony, Sector 38', City='Gurugram', State='Haryana', Country='India'
+  [Deep Crawl]  | Crawling 1/1   | https://www.medanta.org/hospitals-near-me/gurugram-hospital?utm_source=google&utm_medium=gmb
+  [Deep Crawl]  | Email       | info@medanta.org
+  [Deep Crawl]  | Instagram   | https://www.instagram.com/medanta
+  [Deep Crawl]  | Facebook    | https://www.facebook.com/medanta
+  [Deep Crawl]  | X (Twitter) | https://x.com/medanta
+  [Deep Crawl]  | X (Twitter) | https://twitter.com/medanta
+  [Deep Crawl]  | YouTube     | https://www.youtube.com/user/MedantaTheMedicity
+  [Deep Crawl]  | Crawling 2/15   | https://www.medanta.org/contact-us?type=feedback
+  [Deep Crawl]  | Crawling 3/15   | https://www.medanta.org/about
+  [Deep Crawl]  | Crawling 4/15   | https://www.medanta.org/help-desk
+  [Deep Crawl]  | Email       | internationalservices@medanta.org
+  [Deep Crawl]  | Email       | ips2@medanta.org
+  [Deep Crawl]  | Crawling 5/15   | https://www.medanta.org/ambulance-services
+  [Deep Crawl]  | Crawling 6/15   | https://www.medanta.org/contact-us
+  [Deep Crawl]  | Crawling 7/15   | https://www.medanta.org/international-patient-help-desk
+  [Deep Crawl]  | Email       | treatment@medanta.can
+  [Deep Crawl]  | Crawling 8/15   | https://www.medanta.org/emergency-services-1068
+  [Deep Crawl]  | Crawling 9/15   | https://www.medanta.org
+  [Deep Crawl]  | Crawling 10/15   | https://www.medanta.org/hospitals-near-me/gurugram-hospital
+  [Deep Crawl]  | Crawling 11/15   | https://www.medanta.org/hospitals-near-me/lucknow-hospital
+  [Deep Crawl]  | Crawling 12/15   | https://www.medanta.org/hospitals-near-me/patna-hospital
+  [Deep Crawl]  | Crawling 13/15   | https://www.medanta.org/hospitals-near-me/indore-hospital
+  [Deep Crawl]  | Crawling 14/15   | https://www.medanta.org/hospitals-near-me/noida-hospital
+  [Deep Crawl]  | Crawling 15/15   | https://www.medanta.org/ranchi-hospitals
+
+[DATA EXTRACTED] --------------------------------------
+{
+    "Client ID": 84,
+    "Date Added": "5/25/26",
+    "Business Name": "Medanta - The Medicity, Gurugram",
+    "Industry/Niche": "Medanta Hospital",
+    "City/State": "CH Baktawar Singh Rd, Medicity, Islampur Colony, Sector 38/Gurugram/Haryana/India",
+    "Phone/WhatsApp": "+01244141414",
+    "Website URL": "https://www.medanta.org/",
+    "Email": "treatment@medanta.can, info@medanta.org, ips2@medanta.org, internationalservices@medanta.org",
+    "Instagram": "https://instagram.com/medanta",
+    "Facebook": "https://facebook.com/medanta",
+    "X (Twitter)": "https://x.com/medanta, https://twitter.com/medanta",
+    "YouTube": "https://youtube.com/user/MedantaTheMedicity",
+    "TikTok": "",
+    "LinkedIn": "",
+    "Ratings": "4.2",
+    "Number Of Reviews": "Total: 9,639 (5 Stars: 6,754 | 4 Stars: 907 | 3 Stars: 320 | 2 Stars: 173 | 1 Stars: 1,485)",
+    "Timings": "Monday: Open 24 hours | Tuesday, (Eid al-Adha): Open 24 hours, Hours might differ | Wednesday, (Eid al-Adha): Open 24 hours, Hours might differ | Thursday: Open 24 hours | Friday: Open 24 hours | Saturday: Open 24 hours | Sunday: Open 24 hours",
+    "Address": "Medanta- The Medicity, CH Baktawar Singh Rd, Medicity, Islampur Colony, Sector 38, Gurugram, Haryana 122001",
+    "Maps URL": "https://www.google.com/maps/place/Medanta+-+The+Medicity,+Gurugram/data=!4m7!3m6!1s0x390d186ec89f751b:0xdc2ab32fc4675cac!8m2!3d28.4393335!4d77.0408295!16s%2Fg%2F1tftjlmr!19sChIJG3WfyG4YDTkRrFxnxC-zKtw?authuser=0&hl=en&rclk=1",
+    "Owner Name": "",
+    "Contact Person": "",
+    "AI Outreach Hook": "**Key Themes from Medanta Google\u2011Maps Reviews**  | Category | Frequency / Weight | Representative Issues / Praise | |----------|-------------------|--------------------------------| | **Positive Core** | ~45% of total reviews (\u2248150\u2011180 5\u2011star entries) | \u2022 Specialist doctors consistently praised (e.g., Dr. Soin, Dr. Preeti Rastogi, Dr. Gagan Gautam). <br>\u2022 Nursing staff (Ms. Mamta, Kirti, Kabool, etc.) highlighted for compassion and responsiveness. <br>\u2022 \u201cHealth\u2011Check\u2011up\u201d, \u201cPharmacy\u201d, \u201cPlatinum Desk\u201d, and \u201cFront\u2011Desk\u201d teams receive specific thank\u2011yous for fast, friendly service. <br>\u2022 Cleanliness, modern facilities, advanced tech, and overall \u201chospitality\u201d often noted. | | **Critical Pain Points** | ~55% (\u2248180\u2011200 reviews) | 1. **Appointment & Scheduling Dysfunction** \u2013 multiple reviews cite broken online booking, missed slots, chaotic OPD queues, 2\u20114\u202fhr waits despite appointments, no real\u2011time slot visibility. <br>2. **Front\u2011Desk / Admission Bottlenecks** \u2013 staff described as rude, unhelpful, mis\u2011directing patients, long registration, errors in paperwork, lack of \u201csingle\u2011point\u201d guidance. <br>3. **Billing & Insurance/TPA Friction** \u2013 unclear charges, double\u2011billing, delayed insurance approvals, excessive paperwork, \u201c12\u2011page\u201d forms, and complaints that staff cannot answer queries. <br>4. **Internal Coordination / Communication Gaps** \u2013 patients forced to run between floors, inconsistent information from nurses vs doctors, poor hand\u2011off at discharge, delayed test results. <br>5. **Digital Experience Deficiencies** \u2013 non\u2011functional app/website, inability to book tests, lack of patient portal for reports, poor UX on \u201cMedanta app\u201d, broken online payment flow. <br>6. **Staff Attitude & Training** \u2013 repeated mentions of rude, dismissive, or unempathetic front\u2011desk, security, radiology, and housekeeping staff. | | **Operational Bottlenecks (high\u2011impact)** | | \u2022 **No unified patient journey platform** \u2013 every touchpoint (appointment, check\u2011in, labs, imaging, pharmacy, discharge) is siloed, causing repetitive data entry and \u201crun\u2011around\u201d. <br>\u2022 **Legacy backend systems** \u2013 front\u2011desk handling of Ayushman/TPA cards described as \u201coverworked, lack patience\u201d, indicating manual verification. <br>\u2022 **Inconsistent UI/UX across channels** \u2013 website, mobile app, phone triage all give contradictory information (e.g., \u201cpaperless\u201d claim vs reality). <br>\u2022 **Lack of real\u2011time queuing & analytics** \u2013 staff cannot predict load, leading to overcrowding and staff overload. |  ---  ### Strategic Digital Solution Outline for Medanta  | Goal | Targeted Issue | Recommended Web/Digital Upgrade | KPI Impact | |------|----------------|--------------------------------|------------| | **1. Streamlined Appointment & Queue Management** | Broken online booking, missed slots, OPD chaos | \u2022 Deploy a **centralised, AI\u2011driven scheduling engine** with real\u2011time slot visibility, auto\u2011reminders, and self\u2011service rescheduling (mobile/web). <br>\u2022 Integrate **virtual waiting room** that pushes queue updates via SMS/WhatsApp. | Reduce average wait\u2011time from 2\u20114\u202fh to <30\u202fmin; \u2191 appointment\u2011completion rate >95%. | | **2. Unified Patient Journey Portal** | Disjointed front\u2011desk, paperwork errors, multi\u2011floor coordination | \u2022 Build a **Patient Experience Platform (PEP)** that consolidates registration, insurance verification (Ayushman/TPA), pre\u2011admission forms, and discharge checklists. <br>\u2022 Single Sign\u2011On (SSO) with existing EMR for read\u2011only clinical data, but separate UI for admin flow. | Cut registration errors by >80%; reduce admission time from 2\u202fh to \u226430\u202fmin. | | **3. Transparent Billing & Insurance Hub** | Double\u2011billing, unclear costs, 12\u2011page forms | \u2022 Implement a **billing transparency dashboard** showing itemised charges, insurance coverage, and real\u2011time claim status. <br>\u2022 Auto\u2011populate insurance data via API to eliminate manual entry. | Lower billing disputes by >70%; improve patient satisfaction score for \u201cfinancial services\u201d to \u22654.5/5. | | **4. Integrated Clinical & Support Communications** | Inconsistent info from nurses, doctors, discharge, labs | \u2022 Deploy a **secure, omnichannel messaging layer** (chat, SMS, push) tied to patient ID, enabling nurses/physicians to send status updates, test results, and discharge instructions. <br>\u2022 Add a **digital \u201ccare\u2011team board\u201d** visible to patient/attendant. | Reduce \u201clost information\u201d complaints by >85%; increase Net Promoter Score (NPS) for communication to \u226550. | | **5. Revamped Public\u2011Facing Web & Mobile UX** | Non\u2011functional app/website, misinformation, poor navigation | \u2022 Redesign website with **clear navigation hierarchy** (departments \u2192 doctors \u2192 services \u2192 booking). <br>\u2022 Build a **progressive web app (PWA)** that works offline, loads <2\u202fs on 3G, and includes: <br>  \u202f\u202f- Doctor profiles with verified credentials <br>  \u202f\u202f- Real\u2011time facility map (floors, parking, entry points) <br>  \u202f\u202f- FAQ bots for insurance, parking, and COVID policies. | Increase site conversion (appointment bookings) by 30%; reduce bounce rate to <25%; improve app rating \u22654.5 stars. | | **6. Staff Training & Knowledge Base** | Rude/untrained front\u2011desk, security, radiology staff | \u2022 Create an **internal LMS** integrated into the portal with micro\u2011learning modules on patient etiquette, policy handling, and system use. <br>\u2022 Provide **real\u2011time support widgets** for staff (e.g., \u201chow to verify Ayushman card\u201d). | Staff satisfaction \u2191; frontline error rate \u2193 60%; indirect lift in patient\u2011perceived empathy scores. |  ---  ### Pitch Angle (Data\u2011Driven Hook)  > **\u201cMedanta\u2019s reputation is anchored in world\u2011class physicians, yet 55\u202f% of its Google reviews flag systemic friction\u2014appointment chaos, opaque billing, and a broken digital front\u2011door. Our agency will redesign Medanta\u2019s patient\u2011facing ecosystem into a single, AI\u2011powered portal that links scheduling, insurance verification, real\u2011time queue updates, and transparent billing\u2014all wrapped in a fast, mobile\u2011first website that actually works. The result: cut average OPD wait times from hours to minutes, halve registration errors, and boost financial\u2011service satisfaction to >4.5/5\u2014directly turning negative reviews into five\u2011star experiences and protecting the hospital\u2019s premium brand.\u201d**",
+    "Outreach Platform": "",
+    "Outreach Date": "",
+    "Follow-Up Date": "",
+    "Current Status": "",
+    "Priority Level": "",
+    "Interested Services": "",
+    "Pain Points": "",
+    "Project Type": "",
+    "Estimated Budget": "",
+    "Quoted Price": "",
+    "Negotiation Status": "",
+    "Meeting Scheduled": "",
+    "Meeting Date": "",
+    "Proposal Sent": "",
+    "Contract Sent": "",
+    "Payment Status": "",
+    "Advance Received": "",
+    "Final Payment": "",
+    "Delivery Deadline": "",
+    "Project Status": "",
+    "Testimonials Received": "",
+    "Referral Potential": "",
+    "Notes": ""
+}
+-------------------------------------------------------
+
+[SUCCESS] Client ID #84: 'Medanta - The Medicity, Gurugram' parsed completely.
+  [LLM Cleaner] Sending raw data to Gemini (gemini-2.5-flash) for deep cleaning...
+  [LLM Cleaner] API Error: 429 - Gemini failed.
+  [LLM Cleaner] Falling back to OpenRouter cascade...
+  [LLM Cleaner] Successfully cleaned data using openai/gpt-oss-120b:free!
+
+=======================================================
+[2/50] ANALYZING LEAD: Medanta Mediclinic - Defence Colony - South Delhi
+=======================================================
+  [System] Loading Google Maps listing (this may take a few seconds)...
+
+  [Google Maps] | Name        | Medanta Mediclinic - Defence Colony - South Delhi
+  [Google Maps] | Phone       | +01244834505
+  [Google Maps] | Rating      | 3.9 (526 Reviews)
+  [Google Maps] | Breakdown   | Total: 526 (5 Stars: 326 | 4 Stars: 58 | 3 Stars: 21 | 2 Stars: 14 | 1 Stars: 107)
+  [Google Maps] | Reviews     | Pass 1: Extracting 'Most Relevant'...
+  [Google Maps] | Reviews     | Pass 2: Extracting 'Lowest Rating'...
+  [Google Maps] | Reviews     | Extracted 174 structured reviews.
+
+[DEBUG] --- PAYLOAD SENT TO LLM ---
+[1 Stars] "I am extremely disappointed with the experience at Medanta.
+
+We took my mum for chemotherapy and were informed that the treatment would cost ?"
+---
+[5 Stars] "Very nice clinic with good doctors and service . I have been here with my patient Mr Balram Singh,  he met Dr Neelam and Dr Sangeet sahai . Both the doctors have been really nice . Special thanks to Mr Pranav Garg for his overall service and care towards my  patient . I highly  recommend this place for any medical service you need ."
+---
+[3 Stars] "Micro establishments of Medenta group , visited for pathological test ! A bit pricy compare to other labs but they use very Morden test equipment?s as seen in main hospital, valet parking is a big relief and for delhi residents always can?t visit to main hospital to its a support unit"
+---
+[5 Stars] "Medanta Hospital is an excellent hospital in every respect, from medical services and patient care to restaurant services (Kuldeep is especially since you are a hardworking and excellent employee)."
+---
+[1 Stars] "Be ready to pay 3100 rupees for each consultation and wait for a minimum 2 hours (after appointment).
+The doctors here are always late and show up only after there are 5 or more patients."
+---
+[1 Stars] "I came here to completely check up with UHID
+MM03087661 for a complete check-up and ?4000 in package , I was Why they don?t have any supervisor who can supervised  for a complete check-up and ?4000 in ?"
+---
+[1 Stars] "I had come here to Dr. Randhir Sud to get my medicine changed, which hardly takes 2?3 minutes. I submitted my file, but for a task of just 2 minutes, I was made to wait for more than 2 hours. Very disappointed.This doctor doesn?t even deserve a single star.Seems like they r doing only their buisness for making money."
+---
+[1 Stars] "Representatives at pharmacy are very bad, rude, and full of attitude, if patient wants to clarify something three to four people come with loud noise and saying you can buy medicines outside. Patient spent a bomb of money on them and they ?"
+---
+[4 Stars] "Recently visited Medanta Mediclinic and had a good experience in terms of medical facilities and helpful staff regarding my concern and queries. ?"
+---
+[3 Stars] "The ambience is to good but the service is poor. I am 71 year old, booked appointment for ultrasound at 9:30 today. ?"
+---
+[1 Stars] "Long wait, and the doctor is only interested in getting a concurrence for a procedure. It seems they're running a shop designed to meet targets to run medical procedures rather than what is right for the patient. Don't trust the doctors here. Get a second opinion."
+---
+[5 Stars] "Dr Rao is an excellent doctor who has been my general physician for more than 8 years now. And Mrs Lovely has been amazing help. She has always been there for me whenever we have needed her help with anything."
+---
+[4 Stars] "The clinic provided excellent care.  Dr. Randhir Sood, a specialist in his field, offered exceptional and generous treatment. However,  staff appeared overwhelmed and unable to provide adequate information regarding patient wait times.  Improved communication regarding the patient queue would enhance the patient experience."
+---
+[5 Stars] "Dr Rao has been our go to physician for our family since many years and has always been absolutely on point in terms of diagnosis and treatment , a special mention for his secretary Lovely Nagpal who has been a great help in scheduling appointments and follow ups on a prompt basis. Thank you both for keeping us in good health"
+---
+[5 Stars] "An outstanding experience of Services at all windows especially Dr Sudipto Pakrasi and Dr Carreen having blend of experience and personal touch. Also careful attendance by entire Nursing staff. Also a mention for Reception guys Mr Rohit and Mr Arvind.  ? ?"
+---
+[5 Stars] "Dr. Rao and his assistant Ms Lovely have been an absolutely amazing find in Medanta Hospital. From giving timely appointments, responses, extremely communicative, and actually taking time to explain everything in detail- the experience with ?"
+---
+[5 Stars] "Dr Prasad Rao is a excellent doctor and his diagnosis is too good. He is very patient and gives good advise.
+Lovely ji her assistant is organising the patients and there followup in super way, she is pro.pt and very responsive."
+---
+[5 Stars] "We are immensely grateful for the care and compassion shown by Dr. Lalitha Sekhar, as our trusted family physician, throughout these years. As an internal medicine and geriatrics specialist, she has been instrumental in our journey to ?"
+---
+[5 Stars] "Dr Prasad Rao Velotti is our family doctor since 28 years. His diagnosis are very accurate, he is very soft and listen calmly. Our health, our life is safe in his hands. ?"
+---
+[5 Stars] "Dr V Prasada Rao is a fabulous Doctor. Great touch, great patience and a penchant for diagnosis without necessarily relying on diagnostic tests. His Secretary, Ms Lovely, apart from being true to her name, is efficient, friendly and hugely accommodating. Every visit is a great experience."
+---
+[5 Stars] "I am so grateful to both Dr Prasad Rao and his assistant Lovely for providing stellar support towards my family?s health care needs.  Dr Prasad Rao patiently spends time evaluating and discussing all concerns and answering any questions. ?"
+---
+[5 Stars] "Dr. Prasad Rao is an absolute delight. He hears and understands the patient and provides vital inputs and explanations to ensure their recovery. Once you go to him, there?s no turning back. ?"
+---
+[5 Stars] "I had a great experience at this place. Especially with Dr.Rao. He is a wonderful doctor. One of the best doctors I?ve ever met. And Lovely is a great support. She is very understanding and helpful."
+---
+[5 Stars] "Had a fantastic experience at Medanta Clinic, Defence Colony, thanks to Pranav and Anjali. Their professionalism, kindness, and efficiency made my visit seamless. They went above and beyond to assist me, ensuring a smooth and hassle-free experience. Truly grateful for their exceptional service?highly recommend!"
+---
+[5 Stars] "I have had the pleasure of interacting with Lovely over the past few years whenever the need has arisen to meet Dr. Prasad Rao Voletti, who is himself a genius . ?"
+---
+[5 Stars] "Dr Rao continues to amaze me with his spot on diagnosis and diligent examination. Best doctor in NCR. Lovely is an awesome coordinator. She displays empathy and efficiency in managing Dr. Rao?s calendar and administrating to the patients. ?"
+---
+[5 Stars] "DR Rao is finest doctor that i have come across in field of internal medicine. Ms Lovely , his assistant makes visiting hospital a swift and comfortable experience ."
+---
+[5 Stars] "I have been consulting Dr Prasad Rao at Defence colony my entire experience is soothing, satisfying and wonderful.
+Lovely is so very helpful and efficient and warm it makes things much easier to work around with my own otherwise busy schedule.
+Thank You."
+---
+[1 Stars] "staff behaivour is very poor because autometic cancell the apoinment and car parking issu the car parking driver is accident my car it is a very poor hospital in the india"
+---
+[5 Stars] "Dr Lalita Shekhar is a superb dr and human| We trust her completely and are fortunate to get her services
+Her secretary Lovely is wonderful and ensures a smooth visit with dr either in person or video call !we simply just have to text her and thereafter she takes care!"
+---
+[5 Stars] "Exceptional Care by Dr. Sangeet Sahai ? Forever Grateful
+
+Hello, I am Abhiram. In November last year, my father-in-law, Mr. Pramod Singh, ?"
+---
+[5 Stars] "For the past 18 years, Dr. Prasad Rao has been more than just a doctor for me, he has been a pillar of trust, care, and support for me and my family when it comes to health. He is simply the best. ?"
+---
+[5 Stars] "Dr Prasad Rao P Voleti at Medanta Mediclinic Defence colony is a fantastic doctor and an even better human being. He has looked after my family and me in the best possible way always.He has a very professional and competent secretary Ms Lovely Nagpal who manages the influx of patients very well."
+---
+[5 Stars] "Recently visited the clinic for a health check . All the services were upto the mark . Staff was very courteous and helpful . Made our process very smooth. Mr Pranav was really helpful and made experience even better . ?"
+---
+[4 Stars] "The hospital is well maintained and clean. The behaviour of the staff is also good. This hospital in my opinion is a subsidiary of its Gurgaon branch. The hospital is of medium capacity but overall maintenance is good. The doctors are also well trained and specialised in their fields."
+---
+[5 Stars] "Nice, clean and efficient centre for all basic medical needs.
+
+Visited for consultation with Dr. Prasad Rao P Voleti. I must commend the Very ?"
+---
+[1 Stars] "My Son underwent Blood Cancer treatment at Medanta Medicity.
+Pathetic overworked and non caring nursing staff.
+Doctor always short of time and never invested time to talk or detail the ?"
+---
+[5 Stars] "Excellent service by Lovely. She is always courteous and prompt. Very efficient as well. Dr Shekhar was very nice. Starting treatment now"
+---
+[5 Stars] "The staff here is very helpful and friendly. Going out of there way to make things easy and smooth. Thank you each one of them, the doorman, the accounts ppl, doctors' assistants, nurses and of course the doctors."
+---
+[5 Stars] "Dr.Farhana Motiwala was very sweet and kind .She made me very comfortable for the test. Bhawana Sharma- 26915 Was also very helpful with a big smile .Thanks to the team ."
+---
+[5 Stars] "We had a great experience at Mediclinic My wife tests done we are having wonderful experience with your staff Ms. Jigyasa she is very helpful cooperative, We need staff like her please keep it up Thanks ? ?"
+---
+[5 Stars] "The dialysis unit and the opthalmology opd team are incredible. Unfortunately the abrupt closure of the dialysis unit left a very negative impact on numerous dialysis patients and we still hope that Medanta will reconsider/reconstitute operations at the same clinic or somewhere nearby with the same team."
+---
+[1 Stars] "I had appointment for executive health check up today at 08:30 at Medanta Defence Colony Centre. As per msg, I was asked to report by 08:00. I reached in time but no one at desk till 08:20. ?"
+---
+[1 Stars] "Dr Sumit Kumar sits in Medanta Defence Colony once a week only
+We booked an appointment with him well in advance but that day, an hour before the appointment, we got a call from Medanta saying the appointment was cancelled ?"
+---
+[5 Stars] "Lovely is the most helpful, accommodating, friendly person . Always meeting and interacting with a smile . God bless her and may she continue to be as supportive as she is . She?s an asset to Medanta"
+---
+[1 Stars] "There is nothing so called Appointments with prior payments also even before the visits. ?"
+---
+[5 Stars] "Ms Bhawana Sharma nursing staff is an excellent staff. I have got done executive health checkup.she helped me a lot. Amrit."
+---
+[1 Stars] "Terrible administration and patient management. I would've given 0 stars if I could. ?"
+---
+[5 Stars] "Highly recommend Dr. Rao and  Ma?am Lovely for their exceptional care and expertise! For anyone seeking top-quality medical treatment."
+---
+[1 Stars] "A very bad experience. Me and my mother went to meet a doctor but he wasn't there but we were recommended of another doctor named Sanjay Goyal. He is a very bad doctor. He doesn't speak at all. He saw the reports and my mother's cholesterol ?"
+---
+[5 Stars] "Medanta Clinic is very Good place to take treatment, my personal experience is nice with their team specially Anjali, Pranav and Rohit, they all are very supportive and helpful in all manner."
+---
+[4 Stars] "The clinic is extremely clean although the support staff are not very cooperative. They answer your questions but albeit with a little irritation in their voice. The doctors are good. The consultation fees is extremely high. Not a great place if you are looking for quality health professional at a low price."
+---
+[5 Stars] "One of the best hospital for Eye. Dr. Sudipto and team is amazing and handled whole cataract journey of my father with ease and perfection."
+---
+[3 Stars] "Please see if vaccine is being properly done. I did not feel as if I was vaccinated. I wanted to see the nurse fill injection and then inject it. Process got over in 3 seconds and quickly syringe thrown in bin. Asked nurse if I was injected ?"
+---
+[5 Stars] "Medanta Mediclinic is best  in health care services
+Very well organised clinic . patient care  is very good . I feel very personalized after reaching there . Highly recommended to others"
+---
+[1 Stars] "Visited Medanta for a scheduled appointment with Dr. Ankur Rastogi, only to find the doctor absent and the staff clueless. They first denied my appointment, then concocted a story about an ?emergency.? No prior notification, no ?"
+---
+[5 Stars] "Very humble and kind service.
+The nurses are very polite and generous.
+Experience was hassle free"
+---
+[1 Stars] "Today 22nd July 23 I was given appointment for 4 p. m to visit Dr Rajiv Parikh . I reached before time but the staff told me to wait for 3 t o 4 hrs more for my turn to come. What was that stupidity to come early and wait for another. 4 to ?"
+---
+[1 Stars] "Very bad experience ,doctor was uncooperative, very bad behaviour, only money matters for them, my wife was  admitted twice there from 26 Oct 17 and she remained in pain till her last breath till 2 Dec 17. With poor decision making, no ?"
+---
+[1 Stars] "Very bad experience with Dr.Vinay Goyal neurologist. He was talking very rudely, very indecent behaviour, not listening to patients problem. He insisted that all test should be done in medanta hospital gurgoan which according to him is ?"
+---
+[3 Stars] "Average hospital with average staff doctors don't sit regularly and they really need to work on there staff. They are quite rude was there for regular medical check up the worst part is they prefer OPD patients over empanelment patient. Overall a average hospital."
+---
+[2 Stars] "The place is quite crowdy outside. You really need to suffer to park your vehicle as there is rush to get a place. Inside its clean and tidy. Can't say about the whole staff, but those were decent whom I interacted with. Doctors are not that much good, it clearly shows only the name and fame of hospital doesn't do everything."
+---
+[1 Stars] "This is not the hospital for common man. Do tors talk like goons. My Father in law get admitted here for brain stroke. He was on oxygen support and unconscious , still hospital refuses to keep him . Daily threatening. He was under Dr AD Banarjee in Neuro. Worst experience."
+---
+[5 Stars] "I was referred to Dr Randhir Sud, for my liver complications. The staff here are courteous and helpful. They do Standard Operating Procedures, like taking the height, weight and Blood pressure, for any complications, for free, which are ?"
+---
+[1 Stars] "Worst place to be there for the patient they are only making money my appointment was at 1 but till 4 I am only waiting they are shuffling the files as by the approch by the people's"
+---
+[1 Stars] "Warning!!!!!
+They can only handle severe case ?"
+---
+[5 Stars] "Excellent medical office. Staff are very friendly and knowledgeable. As a foreigner in India, unaccustomed to health care protocols here, they have made me feel very welcome and well looked after."
+---
+[1 Stars] "Worst place to be there for the patient they are only making money. Staff behaviour is not good. The whole management are only looting money. All they are good at is to scam money. If u go in for fever you will come out of hospital having Cancer. Please do not visit this hospital"
+---
+[2 Stars] "My father was admitted in the icu from 4th to 10th this January....i went to meet my father in the icu,doctors in round briefed me about his condition n told me he has multiple issues...n used some scientific terms...when I asked him the ?"
+---
+[1 Stars] "Complete apathy towards patients, unorganized and rude staff. Appointments don't count for anything and make you wait 5 hours for a fasting CT scan! A sick patient, already hungry, has to wait 5 hours because this hospital cannot be bothered. Horrible horrible horrible!"
+---
+[5 Stars] "Very good doctor so polite and intelligent doctor and lovely is very good lady she managed all work properly ."
+---
+[5 Stars] "This is a branch of Medanta- Medicity Gurugram, its more like a Big Clinic. And mostly senior doctors/specialists of Medanta Gurgaon come to see patients here as well on appointment basis. ?"
+---
+[1 Stars] "BEWARE!! I had my naniji Admitted in Medanta gurgaon for heart treatment& doctors told us to go for the bypass surgery. She had constant pain after the surgery and doctors kept on telling us thats its a normal pain after surgery. We brought ?"
+---
+[1 Stars] "Worst hospital anywhere at all. Very brutal, they don?t treat patients, they kill them and sell body parts. My brother in law was admitted there for kidney failure, 2 days later they said he?s got Covid and 2 hours later they pronounced ?"
+---
+[5 Stars] "I beleive a good person can create a good atmosphere around you I met miss jigyasa kapoor in medanta regarding my one of issue related to Medanta she really helped me lot with prompt support thanks medanta and jigyasa"
+---
+[4 Stars] "Good clinic with valet parking. Team of doctors are from Medicity Gurgaon. Dr. Balbir Singh (Cardiologist) is amount the best doctors here. He will not put you under knife or give wrong suggestions just to make money! ? ?"
+---
+[1 Stars] "Quiet a useless place.  staff is rude nd gives unreasonable answers. vaccination slot at the cowin app  for their branch is clearly available but they simply refused twice . They don?t value customers."
+---
+[5 Stars] "The clinic is situated in Defence Colony of south delhi area. It is so far so good for delhi but the vehicle parking is not available here in rush hours. Actually there is no parking space except the footpaths."
+---
+[5 Stars] "Excellent service,staff bheviour very nice, Best doctors available."
+---
+[1 Stars] "Disgusting attitude of staff specially the manager name Sandeep who plays cool yet arrogantly rigid hardly cares or listen to the concern..We have  booked the slot for vaccination through cowin app in KR Mangalam school GK and me and wife ?"
+---
+[5 Stars] "I had excellent experience while having treatment at Medanta Mediclinic"
+---
+[5 Stars] "I visited in Medanta,The service was excellent,Ms Jigyasa Kapoor helped me alot,She was very helpful,and politely, All service done very smoothly, Thankyou Jigyasa Kapoor, Thankyou Medanta"
+---
+[1 Stars] "Worst staff ever seen.... They told me about the fees which was 1800 but when I visit the hospital they took 2200....is this a way to treat a patient....and this was not done only with me, they were doing this with every patient... When I ?"
+---
+[5 Stars] "Good hospitality. Didnt had to wait for a long time/queue to get the full body health check up done"
+---
+[1 Stars] "I visited many times to dr. Randhir sud for my gastric problems. But he never treat me seriously. He only prescribed me medicines for control my symptoms not for cure my disease."
+---
+[1 Stars] "V.v.v.bad hospital....never ever go to this hospital.....they make me to wait for at least 7 hours for just opd consultations......i went for dr. K.k handa....us doctor ka kewl name fame h.....saf saf frzi h sb k sb.....doctor ko basic ?"
+---
+[1 Stars] "A considerable amount of fuel was siphoned out of the fuel tank of my car by the valet service attendants at Medanta Defence Colony. When I got back into my  car, I noticed that the fuel  was very low  despite my  having filled the tank ?"
+---
+[2 Stars] "Sarvice is very worst dr not available"
+---
+[4 Stars] "Vallet parking is available and overall experience was good will suggest to book appointment at least a day or two before you visit as it is too busy to manage yourself a walk in appointment."
+---
+[1 Stars] "Pls don?t book your health packages here. They cheat you and befool you by not mentioning they important tests and take your signatures on the overall amount paid."
+---
+[5 Stars] "The doctors here took very good care of my father, we liked it very much.
+
+A BIG THANK'S FOR ALL DOCTOR'S ????"
+---
+[1 Stars] "The whole management are scamsters. All they are good at is to scam money. If u go in for fever you will come out of hospital having Cancer. Please do not."
+---
+[5 Stars] "Educated Doctors, perfect medication. They dont make money by giving any false medicine or tests. Medication go through a process which is not difficult. Staffs are very well educated."
+---
+[5 Stars] "Overall the experience with whole staff who were handling the tests all good excellent"
+---
+[5 Stars] "Very cooperative and helpful staff , experienced doctors, amazing hospital"
+---
+[5 Stars] "Dr prasad Rao  PA lovely nag pal is a best worker
+Thanks to Mrs lovely"
+---
+[5 Stars] "Very nice polyclinic . With efficient staff and very good doctors ."
+---
+[4 Stars] "Doctors are excellent treatment given to my husband in medanta was super by dr parekh a nd his team    follow up was good   staff was very caring best partner hot a refund"
+---
+[1 Stars] "Money minded and man eaters everywhere
+Dr Rajiv parakh
+He is the worst doctor ?"
+---
+[5 Stars] "One of the best service I got and thanks to jigyasa kapoor who supported us very well."
+---
+[5 Stars] "Met cardiologist for my father and satisfied with the time given by doctor"
+---
+[1 Stars] "Old wine in new and glossy bottle. Scant regard for others time! Wait time can be  excruciatingly long.  Staff is good though"
+---
+[1 Stars] "Worst hospital, and Specially Dr. parik
+No one there to assist you. They give appointment to any time and ask to wait for doctor. And doctor comes and visit you after 4-5hrs or sometimes never"
+---
+[1 Stars] "Worst Hospital... Staff behaviour was not good. They are rude to everyone but Doctors are good and supportive."
+---
+[5 Stars] "Came here for annual health check up. Nice facility and smooth working"
+---
+[4 Stars] "Clinic is located on road next to South ext also doctor Bheema Bhatta very helpful and nice person who listen carefully and assure for the better health"
+---
+[5 Stars] "Friends, This Hospital Is Excellent Medical Centre,The Doctors Are Well Educated And Very Friendly To Patient.And They Have SolutionsOf Any Disease In The Last I Would Like To Say That This Hospital Is Recommended For All Sad Patients"
+---
+[1 Stars] "Worst people here don't care about the timing of another person even ,even taken appointment we have to wait of many hours ,really bad , management should look into this"
+---
+[5 Stars] "For Dr Prasad Rao voleti
+Excellent work
+Thanks to mrs lovely Nagpal"
+---
+[1 Stars] "Avoid!! Unprofessional. Experience nowhere near that of medanta gurgaon. Took  over 6 hour for pre booked health checkup. No one seems concerned."
+---
+[5 Stars] "Very efficient staff and service thank you"
+---
+[1 Stars] "Earlier I go through with the provided mix comments but I decided to visit because it's near by from my home,but the experience is not only Bad it's Worse.
+Please don't vist their and save your time, money and your love one helath."
+---
+[3 Stars] "Parking facility is very poor. For vaccination one isnrequired to wait only 2-3 minutes but billing process is very slow and frsutating."
+---
+[3 Stars] "It's a good place but it's only a opd and is not a hospital for emergency , so incase if there is a problem related with heart they can't help."
+---
+[5 Stars] "All staffs are very cooperative and nice behaviour towards each and every person."
+---
+[1 Stars] "Really pathetic service. For a health checkup they wasted my two days for TMT test and No doctors available in hospital. Not even they confirm on call that please don't come today. Management is poor."
+---
+[5 Stars] "Excellent in laser eye surgery,for cataract also,spacious rooms,wheel chair facility available,reception excellent,excellent treatment to everybody,whosoever approaches"
+---
+[2 Stars] "Not at all a good hospital.Staff is rude.Even doctors are not at all polite.They are not at all humble.They dont respect the patient,We pay so much money with a hope that we will get well soon but the way Doctor talks makes the patient more sick."
+---
+[1 Stars] "Third class hospital and staff. If you are in pain and need help they are following protocol. Not attending emergency. Never go there"
+---
+[1 Stars] "Heard very bad experiences about this hospital and after watching these reviews i believe it tha not hospital but a place where organs are sold please be alert and never try to go there ?  they have made fake and paid good reviews to continue their business but please be alert ?"
+---
+[1 Stars] "All the care about your money
+Very bad experience. The try to overcharge me.
+I wish I could give them 0 stars"
+---
+[5 Stars] "All the staff are very courteous. Make u feel special"
+---
+[5 Stars] "It was very nice, all the staff were very cooperative and helpful."
+---
+[4 Stars] "found it benificial at all views. special thanks to Dr. Ambrish Methal.
+but didnt like the sector 38 block 10c dlf."
+---
+[1 Stars] "Very rude staff
+Behaves unmannerly with patients, misguides them
+Unorganized waiting area ?"
+---
+[1 Stars] "Worst hoapital I have ever visited. Same feedback from friends, colleagues and relatives. Do not waste time visiting this MONEY MINTING Factory."
+---
+[1 Stars] "They kept me waiting for 4 hours and then said, come tomorrow for other test. What's the point of having an appointment. Pathetic"
+---
+[1 Stars] "so unprofessional. appointment cancelled and did not inform anything earlier. travelled from 30 kms."
+---
+[1 Stars] "Worst hospital. They are White collar robbers, like vulture. Don't every go to Medanta for the medical cure. They don't have experience doctors like Government hospitals"
+---
+[2 Stars] "Bhawana pant from the billing department of medanta pharmacy is very rude to the patients."
+---
+[5 Stars] "Dr. Rao's Consultancy worked as sanjivni to our family. May God bless him."
+---
+[4 Stars] "Went there for jab. They made an unnecessary form fillup event which they perhaps will use their business advt. After making d bill everything happened in no time"
+---
+[5 Stars] "Completely satisfied with the treatment which are done here faculty of doctors are very good"
+---
+[1 Stars] "Here Are Only Visit Those Who Service In Govt Job. .
+Other Person Not Treated Here As A Patient And After All Patient Get Feel Out Of Control With Dr Pakrasi And Team.."
+---
+[1 Stars] "Takes a lot of time even after appointment ... the staff are not coperative as well as rude ,especially at the reception ."
+---
+[5 Stars] "Best doctors available here best treatment."
+---
+[1 Stars] "Worst experience, they kept us waiting for 3 hours and then asked us to come on next day.. pathetic customer service."
+---
+[5 Stars] "Perfect detour for OPD if you wish to avoid the long queues and crowds at Medanta Gurugram"
+---
+[5 Stars] "Highly recommended!! Do visit for best consultation"
+---
+[5 Stars] "Dr Randhir Sud is very excellent or polite doctor good good good"
+---
+[5 Stars] "Nice service, no hassle of parking, good staff. I was sceptical after seeing the reviews but they all are false."
+---
+[5 Stars] "Excellent and very helpful staff in daycare ot"
+---
+[1 Stars] "Horrible  experience.  I had to wait 3 hours even though i had a prior appointment. If you have any other option available do go for that."
+---
+[5 Stars] "Very good services in medanta mediclinic"
+---
+[1 Stars] "Absolute mismanaged & confused staff ..... Usually trying to shift query to another .
+On the name of Coordinator there is nothing to coordinate by any .
+
+Wo"
+---
+[4 Stars] "Nice Megha ma'am in medanta ayurved  is so calm and gentle"
+---
+[5 Stars] "Good hospitality , friendly and supportive doctors and staff."
+---
+[5 Stars] "Had a very good experience with Archana and Shivani ? ?"
+---
+[5 Stars] "Wonderful service, very polite and pleasant staff!"
+---
+[5 Stars] "excellent service provide by jigyasa Kapoor"
+---
+[1 Stars] "Really disappointed...
+Dr vijay Goyal taking very rudely
+Wasted of time"
+---
+[1 Stars] "Medanta is a business concerned hospital and not patient focused at all ,they will milk the patient and leave them to die."
+---
+[1 Stars] "Rude doctors.. don't treat patients well"
+---
+[1 Stars] "All staff is thef all ladi staff very rudli don't go there every one"
+---
+[1 Stars] "Best hospital in the world my ass?? ?"
+---
+[1 Stars] "It is a hell not a hospital it has made the treatment of a person a business"
+---
+[1 Stars] "No one picks up the phone it?s so frustrating"
+---
+[1 Stars] "Too bad service. No proper co-ordination, minimal infrastructure."
+---
+[1 Stars] "More like a business centre than a hospital"
+---
+[1 Stars] "Very nice hospital"
+---
+[1 Stars] "Third class service and waste of money & time."
+---
+[1 Stars] "well treated and quality service."
+---
+[1 Stars] "Rich people hospital, just want money money money"
+---
+[1 Stars] "Completely unprofessional staff."
+---
+[1 Stars] "Too much of waiting despite taking appointment"
+---
+[1 Stars] "Worst hospital ever seen"
+---
+[1 Stars] "Worst experience"
+---
+[1 Stars] "Akash, assistant of Dr Guleria makes senior citizens wait for 4-5 hrs in order to have them consulted with Dr Guleria.. ?"
+---
+[1 Stars] "Akash, assistant of Dr Randeep Guleria mistreat and harass patients - he try to extort money in order to give appointment. He misbehave with patients who walkin despite their old age, he make them wait for several hours and ask them to leave when bribe is not paid to him"
+---
+[1 Stars] "Except for the parking staff, almost everyone working here is of inferior quality. A patient visiting Medanta, a renowned and expensive private hospital known for its world-class healthcare, ignores the high standards of care and treatment ?"
+---
+[1 Stars] "One of the worst hospitals in Delhi.
+Careless doctors, especially Dr. Vani Goyal, are neurological.
+No value for patients. ?"
+---
+[1 Stars] "The behavior of the gentlemen sitting at the reception was not good. When I asked HR about the room, they said HR is in the gogran, and that is the "behavior". What does this mean, it is the behavior of speaking that is formed."
+---
+[1 Stars] "There is no place for the patient attendant to sit or stay. There is not a single place in such a big building where the patient can stay during the day. He has to stay outside in the sun."
+---
+[1 Stars] "He doesn't have the manners to talk to any of the hospital staff nor does he know anything, and he is not helpful at all."
+-----------------------------------
+
+  [Google Maps] | Reviews     | Generating LLM outreach analysis...
+  [Gemini API] Error: 429 - {
+  "error": {
+    "code": 429,
+    "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-2.5-flash\nPlease retry in 27.833651209s.",
+    "status": "RESOURCE_EXHAUSTED",
+    "details": [
+      {
+        "@type": "type.googleapis.com/google.rpc.Help",
+        "links": [
+          {
+            "description": "Learn more about Gemini API quotas",
+            "url": "https://ai.google.dev/gemini-api/docs/rate-limits"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+        "violations": [
+          {
+            "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+            "quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier",
+            "quotaDimensions": {
+              "location": "global",
+              "model": "gemini-2.5-flash"
+            },
+            "quotaValue": "20"
+          }
+        ]
+      },
+      {
+        "@type": "type.googleapis.com/google.rpc.RetryInfo",
+        "retryDelay": "27s"
+      }
+    ]
+  }
+}
+
+  [OpenRouter API] Falling back to OpenRouter...
+  [OpenRouter API] Successfully generated using openai/gpt-oss-120b:free.
+
+[DEBUG] --- LLM RESPONSE ---
+**Key Findings from Medanta Reviews**  **1. Pain Points / Operational Bottlenecks**   - **Excessive wait times & poor appointment management** ? 30+ reviews mention 2?5 hour waits despite booked slots, cancelled or ?no?show? appointments, no real?time queue visibility.   - **Unclear pricing & surprise fees** ? multiple complaints of hidden costs, ?pay?per?consultation? charges, overbilling at pharmacy/billing desk.   - **Inconsistent staff behavior / communication** ? rude front?desk, pharmacy, valet and coordinators; lack of empathy; frequent ?staff clueless? responses.   - **Fragmented service locations** ? patients struggle with parking, valet misuse, and navigation between main hospital and satellite clinics.   - **Low trust in clinical guidance** ? perceptions that doctors push procedures for revenue, inadequate explanations, and ?shop?like? target?driven care.   - **Appointment & test coordination failures** ? missed lab/vaccination slots, delayed test results, chaotic CT/US scheduling.   - **Digital presence gaps** ? Reviews show none of the above issues being mitigated through online tools (e.g., live wait?time dashboards, tele?triage, transparent price lists, patient portal).    **2. Praise / Strengths**   - **High?profile doctors (Dr. Prasad Rao, Dr. Rao, Dr. Lalitha Sekhar, etc.)** receive consistent 5?star accolades for expertise, bedside manner, and follow?up.   - **Individual staff champions** ? ?Lovely? (assistant), ?Jigyasa Kapoor,? ?Pranav,? ?Anjali,? and nursing team repeatedly cited for responsiveness, empathy, and efficient coordination.   - **Facility assets** ? modern labs, valet parking (when functioning), clean environment, specialized units (eye, dialysis, AYUSH).   - **Patient loyalty** ? many long?term relationships (10?30+ years) with specific doctors indicate high lifetime value (LTV).    **3. Strategic Digital Intervention ? Data?Driven Angle**  | Business Objective | Corresponding Digital Solution | Expected Impact (KPIs) | |--------------------|--------------------------------|-----------------------| | **Cut wait times & improve appointment adherence** | ? Build an integrated **Appointment & Queue Management Platform** with real?time SMS/WhatsApp push alerts, live wait?time dashboard on website and mobile app. <br>? Auto?reschedule/cancel with instant patient consent to eliminate ?no?show? confusion. | Reduce average patient?on?site wait from 3?h ? <30?min; ? appointment?cancellation complaints by 80%; increase ?on?time arrival? rate to 95%. | | **Increase price transparency** | ? Create a searchable **Service & Pricing Catalog** (including consultation, labs, packages) linked to each doctor?s profile. <br>? Auto?generate cost?estimate PDFs before appointment booking. | Lower ?hidden fee? complaints by 90%; improve conversion of price?inquiry ? booking by 20%. | | **Standardize staff communication** | ? Deploy a **Patient Communication Hub** (chatbot + live agent) that routes queries to designated coordinators (e.g., ?Lovely?) and logs interactions for QA. <br>? Enable ?virtual concierge? for parking, valet, and navigation. | Increase CSAT for staff interaction from 2.3 ? 4.5/5; reduce negative reviews mentioning rude staff by 70%. | | **Leverage star doctors to drive referrals** | ? Design personalized **Doctor Profile Pages** with video intros, patient testimonials, and online booking. <br>? Integrate a **Referral/Review Engine** that auto?asks satisfied patients (the ?Lovely? cohort) to post Google reviews. | Boost 5?star volume for target doctors by 30%; generate higher organic search traffic for ?Dr. Prasad Rao Medanta?. | | **Streamline multi?site navigation** | ? Build an interactive **Site Map/Facility Locator** with embedded maps, parking availability feeds, and ?clinic?to?hospital? shuttle schedules. | Reduce ?cannot find clinic? queries by 80%; improve ?first?visit success? metric. | | **Enhance patient loyalty & LTV** | ? Implement a **Patient Portal** (EMR summary, follow?up alerts, test results, tele?consult) tied to loyalty rewards (e.g., priority booking for repeat patients). | Increase repeat?visit rate by 15%; raise average revenue per patient by 10%. | | **Reputation management** | ? Set up automated **Review Monitoring & Response Dashboard** to flag negative sentiment in real time and trigger outreach from dedicated ?Lovely??type coordinators. | Reduce average time to respond to negative reviews from >48?h ? <2?h; improve overall rating trend (+0.5 star in 6?months). |  **4. Pitch Hook**  ?Medanta?s star physicians and clean facilities drive loyalty, but the current digital experience is causing?*excessive wait times, hidden fees, and chaotic communications*?? the exact issues surfacing in?*over 150 negative Google reviews*. By building a **custom, end?to?end patient?flow platform** that integrates real?time scheduling, transparent pricing, and a concierge?style communication hub (the same level of care patients praise ?Lovely? for), we can cut average wait times by?>80?%, eliminate surprise billing, and turn every ?pain point? review into a 5?star testimonial, all while scaling the brand?s high?value doctor relationships.?
+----------------------------
+
+  [Google Maps] | Overview    | **Key Findings from Medanta Reviews**  **1. Pain Points / Operational Bottlenecks**   - **Excessive ...
+  [Google Maps] | Timings     | Monday: 8?am?8?pm | Tuesday, (Eid al-Adha): 8?am?8?pm, Hours might differ | Wednesday, (Eid al-Adha)...
+  [Google Maps] | Website     | https://www.medanta.org/hospitals-near-me/gurugram-hospital/south-delhi?utm_source=google&utm_medium=gmb
+  [Google Maps] | Address     | E  18, Block E, Defence Colony, New Delhi, Delhi 110024
+      [LLM Fallback] Standard parsing tripped. Engaging global OpenRouter cascade...
+      [LLM Fallback] Successfully parsed with openai/gpt-oss-120b:free: Locality='E 18, Block E, Defence Colony', City='New Delhi', State='Delhi', Country='India'
+  [Deep Crawl]  | Crawling 1/1   | https://www.medanta.org/hospitals-near-me/gurugram-hospital/south-delhi?utm_source=google&utm_medium=gmb
+  [Deep Crawl]  | Email       | info@medanta.org
+  [Deep Crawl]  | Instagram   | https://www.instagram.com/medanta
+  [Deep Crawl]  | Facebook    | https://www.facebook.com/medanta
+  [Deep Crawl]  | X (Twitter) | https://twitter.com/medanta
+  [Deep Crawl]  | YouTube     | https://www.youtube.com/user/MedantaTheMedicity
+  [Deep Crawl]  | Crawling 2/15   | https://www.medanta.org/contact-us?type=feedback
+  [Deep Crawl]  | Crawling 3/15   | https://www.medanta.org/about
+  [Deep Crawl]  | Crawling 4/15   | https://www.medanta.org/help-desk
+  [Deep Crawl]  | Email       | internationalservices@medanta.org
+  [Deep Crawl]  | Email       | ips2@medanta.org
+  [Deep Crawl]  | Crawling 5/15   | https://www.medanta.org/ambulance-services
+  [Deep Crawl]  | Crawling 6/15   | https://www.medanta.org/contact-us
+  [Deep Crawl]  | Crawling 7/15   | https://www.medanta.org/international-patient-help-desk
+  [Deep Crawl]  | Email       | treatment@medanta.can
+  [Deep Crawl]  | Crawling 8/15   | https://www.medanta.org/emergency-services-1068
+  [Deep Crawl]  | Crawling 9/15   | https://www.medanta.org
+  [Deep Crawl]  | X (Twitter) | https://x.com/medanta
+  [Deep Crawl]  | Crawling 10/15   | https://www.medanta.org/hospitals-near-me/gurugram-hospital
+  [Deep Crawl]  | Crawling 11/15   | https://www.medanta.org/hospitals-near-me/lucknow-hospital
+  [Deep Crawl]  | Crawling 12/15   | https://www.medanta.org/hospitals-near-me/patna-hospital
+  [Deep Crawl]  | Crawling 13/15   | https://www.medanta.org/hospitals-near-me/indore-hospital
+  [Deep Crawl]  | Crawling 14/15   | https://www.medanta.org/hospitals-near-me/noida-hospital
+  [Deep Crawl]  | Crawling 15/15   | https://www.medanta.org/ranchi-hospitals
+
+[DATA EXTRACTED] --------------------------------------
+{
+    "Client ID": 85,
+    "Date Added": "5/25/26",
+    "Business Name": "Medanta Mediclinic - Defence Colony - South Delhi",
+    "Industry/Niche": "Medanta Hospital",
+    "City/State": "E 18, Block E, Defence Colony/New Delhi/Delhi/India",
+    "Phone/WhatsApp": "+01244834505",
+    "Website URL": "https://www.medanta.org/",
+    "Email": "treatment@medanta.can, info@medanta.org, ips2@medanta.org, internationalservices@medanta.org",
+    "Instagram": "https://instagram.com/medanta",
+    "Facebook": "https://facebook.com/medanta",
+    "X (Twitter)": "https://x.com/medanta, https://twitter.com/medanta",
+    "YouTube": "https://youtube.com/user/MedantaTheMedicity",
+    "TikTok": "",
+    "LinkedIn": "",
+    "Ratings": "3.9",
+    "Number Of Reviews": "Total: 526 (5 Stars: 326 | 4 Stars: 58 | 3 Stars: 21 | 2 Stars: 14 | 1 Stars: 107)",
+    "Timings": "Monday: 8\u202fam\u20138\u202fpm | Tuesday, (Eid al-Adha): 8\u202fam\u20138\u202fpm, Hours might differ | Wednesday, (Eid al-Adha): 8\u202fam\u20138\u202fpm, Hours might differ | Thursday: 8\u202fam\u20138\u202fpm | Friday: 8\u202fam\u20138\u202fpm | Saturday: 8\u202fam\u20138\u202fpm | Sunday: 8\u202fam\u20138\u202fpm",
+    "Address": "E  18, Block E, Defence Colony, New Delhi, Delhi 110024",
+    "Maps URL": "https://www.google.com/maps/place/Medanta+Mediclinic+-+Defence+Colony+-+South+Delhi/data=!4m7!3m6!1s0x390ce25ab2ee4eb5:0x19f36a49659fe304!8m2!3d28.5671365!4d77.2281625!16s%2Fg%2F1hhxgl3v9!19sChIJtU7uslriDDkRBOOfZUlq8xk?authuser=0&hl=en&rclk=1",
+    "Owner Name": "",
+    "Contact Person": "",
+    "AI Outreach Hook": "**Key Findings from Medanta Reviews**  **1. Pain Points / Operational Bottlenecks**   - **Excessive wait times & poor appointment management** \u2013 30+ reviews mention 2\u20115 hour waits despite booked slots, cancelled or \u201cno\u2011show\u201d appointments, no real\u2011time queue visibility.   - **Unclear pricing & surprise fees** \u2013 multiple complaints of hidden costs, \u201cpay\u2011per\u2011consultation\u201d charges, overbilling at pharmacy/billing desk.   - **Inconsistent staff behavior / communication** \u2013 rude front\u2011desk, pharmacy, valet and coordinators; lack of empathy; frequent \u201cstaff clueless\u201d responses.   - **Fragmented service locations** \u2013 patients struggle with parking, valet misuse, and navigation between main hospital and satellite clinics.   - **Low trust in clinical guidance** \u2013 perceptions that doctors push procedures for revenue, inadequate explanations, and \u201cshop\u2011like\u201d target\u2011driven care.   - **Appointment & test coordination failures** \u2013 missed lab/vaccination slots, delayed test results, chaotic CT/US scheduling.   - **Digital presence gaps** \u2013 Reviews show none of the above issues being mitigated through online tools (e.g., live wait\u2011time dashboards, tele\u2011triage, transparent price lists, patient portal).    **2. Praise / Strengths**   - **High\u2011profile doctors (Dr. Prasad Rao, Dr. Rao, Dr. Lalitha Sekhar, etc.)** receive consistent 5\u2011star accolades for expertise, bedside manner, and follow\u2011up.   - **Individual staff champions** \u2013 \u201cLovely\u201d (assistant), \u201cJigyasa Kapoor,\u201d \u201cPranav,\u201d \u201cAnjali,\u201d and nursing team repeatedly cited for responsiveness, empathy, and efficient coordination.   - **Facility assets** \u2013 modern labs, valet parking (when functioning), clean environment, specialized units (eye, dialysis, AYUSH).   - **Patient loyalty** \u2013 many long\u2011term relationships (10\u201130+ years) with specific doctors indicate high lifetime value (LTV).    **3. Strategic Digital Intervention \u2013 Data\u2011Driven Angle**  | Business Objective | Corresponding Digital Solution | Expected Impact (KPIs) | |--------------------|--------------------------------|-----------------------| | **Cut wait times & improve appointment adherence** | \u2022 Build an integrated **Appointment & Queue Management Platform** with real\u2011time SMS/WhatsApp push alerts, live wait\u2011time dashboard on website and mobile app. <br>\u2022 Auto\u2011reschedule/cancel with instant patient consent to eliminate \u201cno\u2011show\u201d confusion. | Reduce average patient\u2011on\u2011site wait from 3\u202fh \u2192 <30\u202fmin; \u2193 appointment\u2011cancellation complaints by 80%; increase \u201con\u2011time arrival\u201d rate to 95%. | | **Increase price transparency** | \u2022 Create a searchable **Service & Pricing Catalog** (including consultation, labs, packages) linked to each doctor\u2019s profile. <br>\u2022 Auto\u2011generate cost\u2011estimate PDFs before appointment booking. | Lower \u201chidden fee\u201d complaints by 90%; improve conversion of price\u2011inquiry \u2192 booking by 20%. | | **Standardize staff communication** | \u2022 Deploy a **Patient Communication Hub** (chatbot + live agent) that routes queries to designated coordinators (e.g., \u201cLovely\u201d) and logs interactions for QA. <br>\u2022 Enable \u201cvirtual concierge\u201d for parking, valet, and navigation. | Increase CSAT for staff interaction from 2.3 \u2192 4.5/5; reduce negative reviews mentioning rude staff by 70%. | | **Leverage star doctors to drive referrals** | \u2022 Design personalized **Doctor Profile Pages** with video intros, patient testimonials, and online booking. <br>\u2022 Integrate a **Referral/Review Engine** that auto\u2011asks satisfied patients (the \u201cLovely\u201d cohort) to post Google reviews. | Boost 5\u2011star volume for target doctors by 30%; generate higher organic search traffic for \u201cDr. Prasad Rao Medanta\u201d. | | **Streamline multi\u2011site navigation** | \u2022 Build an interactive **Site Map/Facility Locator** with embedded maps, parking availability feeds, and \u201cclinic\u2011to\u2011hospital\u201d shuttle schedules. | Reduce \u201ccannot find clinic\u201d queries by 80%; improve \u201cfirst\u2011visit success\u201d metric. | | **Enhance patient loyalty & LTV** | \u2022 Implement a **Patient Portal** (EMR summary, follow\u2011up alerts, test results, tele\u2011consult) tied to loyalty rewards (e.g., priority booking for repeat patients). | Increase repeat\u2011visit rate by 15%; raise average revenue per patient by 10%. | | **Reputation management** | \u2022 Set up automated **Review Monitoring & Response Dashboard** to flag negative sentiment in real time and trigger outreach from dedicated \u201cLovely\u201d\u2011type coordinators. | Reduce average time to respond to negative reviews from >48\u202fh \u2192 <2\u202fh; improve overall rating trend (+0.5 star in 6\u202fmonths). |  **4. Pitch Hook**  \u201cMedanta\u2019s star physicians and clean facilities drive loyalty, but the current digital experience is causing\u202f*excessive wait times, hidden fees, and chaotic communications*\u202f\u2014 the exact issues surfacing in\u202f*over 150 negative Google reviews*. By building a **custom, end\u2011to\u2011end patient\u2011flow platform** that integrates real\u2011time scheduling, transparent pricing, and a concierge\u2011style communication hub (the same level of care patients praise \u2018Lovely\u2019 for), we can cut average wait times by\u202f>80\u202f%, eliminate surprise billing, and turn every \u2018pain point\u2019 review into a 5\u2011star testimonial, all while scaling the brand\u2019s high\u2011value doctor relationships.\u201d",
+    "Outreach Platform": "",
+    "Outreach Date": "",
+    "Follow-Up Date": "",
+    "Current Status": "",
+    "Priority Level": "",
+    "Interested Services": "",
+    "Pain Points": "",
+    "Project Type": "",
+    "Estimated Budget": "",
+    "Quoted Price": "",
+    "Negotiation Status": "",
+    "Meeting Scheduled": "",
+    "Meeting Date": "",
+    "Proposal Sent": "",
+    "Contract Sent": "",
+    "Payment Status": "",
+    "Advance Received": "",
+    "Final Payment": "",
+    "Delivery Deadline": "",
+    "Project Status": "",
+    "Testimonials Received": "",
+    "Referral Potential": "",
+    "Notes": ""
+}
+-------------------------------------------------------
+
+[SUCCESS] Client ID #85: 'Medanta Mediclinic - Defence Colony - South Delhi' parsed completely.
+  [LLM Cleaner] Sending raw data to Gemini (gemini-2.5-flash) for deep cleaning...
+  [LLM Cleaner] API Error: 429 - Gemini failed.
+  [LLM Cleaner] Falling back to OpenRouter cascade...
+  [LLM Cleaner] Successfully cleaned data using openai/gpt-oss-120b:free!
+
+=======================================================
+[3/50] ANALYZING LEAD: Medanta Super Speciality Hospital | Best Hospital in Noida
+=======================================================
+  [System] Loading Google Maps listing (this may take a few seconds)...
+
+  [Google Maps] | Name        | Medanta Super Speciality Hospital | Best Hospital in Noida
+  [Google Maps] | Phone       | +01203141414
+  [Google Maps] | Rating      | 4.7 (1,135 Reviews)
+  [Google Maps] | Breakdown   | Total: 1,135 (5 Stars: 997 | 4 Stars: 45 | 3 Stars: 15 | 2 Stars: 7 | 1 Stars: 71)
+  [Google Maps] | Reviews     | Pass 1: Extracting 'Most Relevant'...
+  [Google Maps] | Reviews     | Pass 2: Extracting 'Lowest Rating'...
+  [Google Maps] | Reviews     | Extracted 40 structured reviews.
+
+[DEBUG] --- PAYLOAD SENT TO LLM ---
+[5 Stars] "We have been customer or Medanta for last 12 years for the family requirements. This year we are particularly happy that Medanta is opened in Noida which is extremely feasible for us. The facilities and services are top notch. The employees ?"
+---
+[5 Stars] "We visited for my daughter?s treatment for high fever and had a very reassuring experience. Dr. Shagun Walia was kind, patient, and thorough, which immediately put us at ease. The nursing staff was outstanding?Shahrukh, Neelam, Simran, and ?"
+---
+[5 Stars] "I have visited Medanta for full body health check up, there was a GRE team assigned to every patient which made this process hassle free. I was assigned with Arshi Chaudhary, who was really helpful. I have a smooth experience here. This ?"
+---
+[5 Stars] "? Review for Dr. Sanjay Gupta & Team ?
+
+My father recently underwent a total knee replacement surgery under the care of ?"
+---
+[5 Stars] "First time visiting Medanta Hospital, Noida. The GRE team is extremely professional and courteous. I strongly recommend visiting at least once to experience the excellence and quality service associated with the Medanta brand. Keep up the excellent work!"
+---
+[5 Stars] "Bed no CHC01 . It has been a great experience with Medanta hospital. Good staffs and patient centric care. I appreciate the chemo team nurse sana sister and preeti sister for caring and support. Genuinely appreciate hospital and doctors. ?"
+---
+[5 Stars] "I was admitted for URS surgery and was treated very well.
+I would especially like to thank Dr. Rahul Gupta, who is an excellent urologist and provided great care and guidance during my treatment. ?"
+---
+[5 Stars] "I had a wonderful experience at the hospital. From admission to discharge, everything was handled efficiently and professionally. ?"
+---
+[5 Stars] "I got my  periodic health check up done in medanta hospital noida. GRE staff was very helpful and supportive. They guided me properly that led to smooth health check up without any delay or trouble. I m extremely happy with the conduct of ?"
+---
+[5 Stars] "I had an excellent experience at Medanta  Noida- The Medicity, especially with their GRA team and the consulting doctor. From the very beginning, the GRA team was extremely supportive, professional, and attentive. They guided us through ?"
+---
+[5 Stars] "I had an excellent experience during my health check-up at Medanta Hospital, Noida. ?"
+---
+[5 Stars] "Heartfelt thanks to Dr. Anil Dhar and his Neurosciences team at Medanta Hospital, Noida. My mother had a severe spine injury and was bedridden for a month. Dr. Dhar diagnosed it perfectly and performed a successful surgery ? she could walk ?"
+---
+[5 Stars] "Dear Dr. Alok Thakkar and the entire team of Ent  department,
+And the whole nursing staff ,
+Caring sisters at medanta Hospital noida sec 50 ?"
+---
+[5 Stars] "Went for a two day treatment with Dr. Priya Bansal. First of all, she is brilliant.. and her coordinator Priya is so helpful and was there at all times. What's great about Medanta is their working is super smooth.. my assigned nurses ?"
+---
+[5 Stars] "Had a great experience with Dr. Alok Thakar- Director ENT ad Medanta, Noida. He and his team were extremely patient, listened carefully to all my concerns, and explained the diagnosis and treatment in a very clear and reassuring way. I ?"
+---
+[5 Stars] "The hospital facility and staff were very supportive. Came here for my father's check up and the way they manage their patients, assigning a cordinator to each patient who is along with patient for whole process. Thanks medanta for your excellent service and hope you will keep the same in near future."
+---
+[5 Stars] "I visited medanta in Noida sector 50 for annual health check up for my parents... It was a fantastic experience in all respect... be it appointment, hygeine, staffing, coordination. every thing being fantastic... Miss Zainab coordinated my ?"
+---
+[5 Stars] "Annual health check up at Medanta Noida is smooth and hassle free. The hospital is adequately staffed and the facilities are top class. GRE (Guest relationship executive) staffs add cherry on the cake, they ensure no patients wait ?"
+---
+[5 Stars] "This review is for Dr Sajjan Rajpurohit,..
+
+I'd like to share my experience with Dr Sajjan who treated my uncle's (Mama) for ?"
+---
+[5 Stars] "A very nice hospital with well trained supporting staffs like Islam (explained all post discharge activities, medicines need to take, whome to connect and where to call in case of emergency as well as for next doctor consultation etc), ?"
+---
+[1 Stars] "If I could give zero stars, I would. This hospital operates less like a healthcare facility and more like a profit-extraction center. From the moment we walked in, it felt like every step of the process was designed to generate bills rather ?"
+---
+[1 Stars] "Visited Medanta Emergency, Noida on 7 January 2026 between 8:00?8:20 AM for continuation of treatment based on a discharge summary and prescription that was less than 24 hours old from another reputed hospital. I am 31 weeks pregnant and ?"
+---
+[1 Stars] "This review might get removed.
+
+This hospital is not ready yet to admit any patient. My primary doc switched to ?"
+---
+[1 Stars] "I had a very bad experience at Medanta Hospital, Noida, during an emergency visit last night. I took my wife to the emergency department due to abdominal pain. ?"
+---
+[1 Stars] "The public washrooms consistently have a strong, unpleasant smell of urine, indicating a complete failure in cleanliness standards. This reflects gross negligence by hospital management, who clearly do not inspect or take responsibility for ?"
+---
+[1 Stars] "Had a pathetic experience in this newly opened 5 star hospital in Noida Sector 50.? I recently went there to buy a medicine from its pharmacy.? The medicine was an OTC?in nature, however the man at the counter first asked for a ?"
+---
+[1 Stars] "This was one of the worst experiences I have had during a health check-up. I have been undergoing annual health check-ups for the past 15 years, and this is the first time I have faced such frustration and disappointment, especially from an ?"
+---
+[1 Stars] "Shortage of staff for admitted patients:
+
+Visited an admitted patient and found the hospital to be understaffed, with each ?"
+---
+[1 Stars] "The hospital has a very poor management. There is no concern for the family. They over charge for basic facilities. The doctors are good but the hospital's management is HORRIBLE. The rules are different for everyone. If you have money to ?"
+---
+[1 Stars] "At Noida- patient is only mercy of their staff and Doctors even though they charged fee in advance. They booked your appointment with doctor then they called you. You have to wait 2 to 3 hours as doctor may busy. They rescheduled your ?"
+---
+[1 Stars] "Not satisfactory. Today  told receptionist to connect to pharmacy as I wanted to enquire about some brace belt but after holding for more than 2 minutes no one responded. ?"
+---
+[1 Stars] "NO CASHLESS TPA ? Be financially prepared:
+
+The patient was admitted on an emergency basis, and the total hospital bill ?"
+---
+[1 Stars] "Medanta Noida - Must be SPOKEN about. An hospital to be avoided if you can.
+Took my father (93) in the Emergency on 17 Sep25, for breathlessness (high pulse). Wanted to get ECG done and ensure nothing is wrong. ECG seemed perfect. Still ?"
+---
+[1 Stars] "During my night-time emergency visit for severe stomach pain, the medical staff behaved very unprofessionally. Even after I explained my history of similar episodes, they pushed unnecessary, costly tests and left me with a bill of about ?"
+---
+[1 Stars] "We shifting from Medanta Noida, to Fortis Noida!
+Medanta Noida has nothing related to Medanta Gurgaon. ?"
+---
+[1 Stars] "Unprofessional Doctors, Uneducated staff! Dr Manu Madan gave a time at 10 AM, i left everything to be on time and THE DOCTOR CHOSE TO GO ON ROUNDS AND I AM INFORMED THAT HE WILL BACK AT 11:30- please dont go to this place with any expectation, go only if you have time and money to waste"
+---
+[1 Stars] "Extra charges for holiday - as told by receptionist
+
+I entered the hospital after confirming the amount of charges and when it was ?"
+---
+[1 Stars] "Dr Amit Kumar Malik cardiologist is worst doctor. I had a very very bad experience with him in Max Vaishali. Medanta should hire good cardiologist for their Noida Medanta hospital instead of total money minded cardiologist like Dr Amit Kumar Malik."
+---
+[1 Stars] "Extremely rude staff with no coordination. The doctors are not available most of the time and they will make you wait for very long period."
+---
+[1 Stars] "Pathetic service from service staff. Very few staff and that too not trained. They are charging big money but no service. When complaint ,the manager will just stand listening while doing nothing. Medanta management seriously needs to look into this."
+-----------------------------------
+
+  [Google Maps] | Reviews     | Generating LLM outreach analysis...
+
+[SHUTDOWN] Stop flag detected! Cancelling LLM API call...
+
+Target requested: 50 | Actual leads fetched: 2 due to location boundary exhaustion. File safely saved.
+
+[MEMORY FLUSH] Successfully extracted 2 new leads. Flushing RAM caches and restarting browser...
+
+[SHUTDOWN] Stop flag detected! Terminating memory loop cleanly.
