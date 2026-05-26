@@ -43,7 +43,10 @@ async def ask_agent_smith(previous_command, extracted_count):
         
     try:
         with open("scraped_places.txt", "r") as f:
-            scraped = f.read()
+            lines = f.readlines()
+            # Only keep the last N lines to prevent token bloat
+            recent_lines = lines[-AGENT_HISTORY_LIMIT:] if AGENT_HISTORY_LIMIT > 0 else lines
+            scraped = "".join(recent_lines)
     except:
         scraped = ""
         
@@ -90,6 +93,11 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
         sanitized_text = update.message.text.replace("—", "--").replace("–", "--")
         text = sanitized_text.replace("/scrape", "").strip()
         
+        use_agent_smith = True
+        if "--no_agent_smith" in text:
+            use_agent_smith = False
+            text = text.replace("--no_agent_smith", "").strip()
+        
         if not text:
             await update.message.reply_text(
                 "❌ Incorrect Format\n\n"
@@ -104,9 +112,12 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
             # Parse the text into terminal arguments
             args_list = shlex.split(current_command)
             
+            agent_status = "🟢 Enabled" if use_agent_smith else "🔴 Disabled (--no_agent_smith)"
+            
             await update.message.reply_text(
                 f"🚀 Launching 24/7 Memory-Safe Scraper with custom flags...\n"
-                f"Arguments: {' '.join(args_list)}\n\n"
+                f"Arguments: {' '.join(args_list)}\n"
+                f"Agent Smith: {agent_status}\n\n"
                 f"⚙️ I am monitoring the process. You can safely close Telegram."
             )
     
@@ -142,8 +153,12 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
                             error_msg = "\n[WATCHDOG] Scraper deadlocked! No output for 3 minutes. Terminating to self-heal...\n"
                             print(error_msg)
                             f.write(error_msg)
-                            try: process.kill()
-                            except: pass
+                            try:
+                                import subprocess
+                                # On Windows, process.kill() only kills the parent. We need to kill the entire tree to kill scraper.py and Chromium.
+                                subprocess.call(['taskkill', '/F', '/T', '/PID', str(process.pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                            except: 
+                                pass
                             break
                             
                         if not line:
@@ -203,7 +218,11 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 except Exception:
                     pass
                     
-                await update.message.reply_text("🤖 Job completed (Target Reached or Boundary Exhausted). Waking up Agent Smith to decide the next target...")
+                if not use_agent_smith:
+                    await update.message.reply_text("✅ Job completed! (Agent Smith disabled via flag). Autonomous loop terminated.")
+                    break
+                    
+                await update.message.reply_text("🔄 Job completed (Target Reached or Boundary Exhausted). Waking up Agent Smith to decide the next target...")
                 next_cmd = await ask_agent_smith(current_command, extracted_count)
                 
                 if next_cmd:
@@ -219,8 +238,13 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
                         error_log = logs[-1000:] if len(logs) > 1000 else logs
                 except:
                     error_log = "Could not read scraper.log for crash details."
-                await update.message.reply_text(f"❌ CRITICAL ERROR! The supervisor script crashed permanently or was forcefully killed.\n\nLogs:\n```\n{error_log[-800:]}\n```", parse_mode="Markdown")
-                break
+                    
+                if "[WATCHDOG]" in error_log:
+                    await update.message.reply_text("🛡️ Watchdog effectively terminated the frozen Chromium engine. Instantly spinning up a fresh scraper instance to resume data extraction...")
+                    continue
+                else:
+                    await update.message.reply_text(f"🚨 CRITICAL ERROR! The supervisor script crashed permanently or was forcefully killed.\n\nLogs:\n\n{error_log[-800:]}")
+                    break
             
     except Exception as e:
         await update.message.reply_text(f"❌ Failed to parse command: {e}")
@@ -418,18 +442,31 @@ async def fix_empty_website_urls(update: Update, context: ContextTypes.DEFAULT_T
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     help_text = (
         "🤖 **Antigravity Scraper Bot - Command Menu**\n\n"
-        "🟢 `/scrape [args]` - Start a new extraction session.\n"
-        "  _Example: `/scrape --query \"Gyms\" --locality \"in USA\" --city \"Texas\" --target 500`_\n\n"
-        "📊 `/status` - View the live heartbeat of the current scraper.\n\n"
-        "🛑 `/stop` - Gracefully terminate the active extraction and get the file.\n\n"
+        "🟢 **Core Operations**\n"
+        "🚀 `/scrape [args]` - Start a new extraction session.\n"
+        "  *Available Flags:*\n"
+        "  `--query \"...\"` (e.g. \"Gyms\")\n"
+        "  `--locality \"...\"` (e.g. \"in USA\")\n"
+        "  `--city \"...\"` (e.g. \"Texas\")\n"
+        "  `--target N` (e.g. 500)\n"
+        "  `--chunk_size N` (Clear memory every N leads)\n"
+        "  `--end_date YYYY-MM-DD` (Scheduled stop date)\n"
+        "  `--end_time HH:MM` (Scheduled stop time)\n"
+        "  `--no_website` (Launch high-speed generic scraper)\n"
+        "  `--no_agent_smith` (Disable autonomous Agent Smith restarts)\n\n"
+        "🛑 `/stop` - Gracefully terminate active extraction and receive Excel file.\n\n"
+        "⏸️ `/pause [minutes]` - Safely sleep the scraper without crashing the browser (e.g., `/pause 30`).\n\n"
+        "▶️ `/resume` - Instantly wake the scraper from a paused state.\n\n"
+        "📊 **Monitoring & Data**\n"
+        "📈 `/status` - View live heartbeat, progress, and memory usage of active scraper.\n\n"
+        "📝 `/logs` - Fetches the last 50 lines of live terminal output.\n\n"
+        "🏓 `/ping` - Check if bot is alive and see scraper state (Active/Idle/Paused).\n\n"
+        "🛠️ **Utilities**\n"
         "🎯 `/new_target_update [num]` - Dynamically lower/raise the target cap mid-run.\n\n"
-        "🌐 `/missing_websites` - Scan database and report how many leads are missing websites.\n\n"
-        "🛠️ `/fix_empty_website_urls` - Launch the Playwright AI Rescuer to find missing websites.\n\n"
-        "📜 `/logs` - Instructions on how to view raw terminal outputs."
+        "❓ `/missing_websites` - Scan database and report leads missing websites.\n\n"
+        "🔧 `/fix_empty_website_urls` - Launch Playwright AI Rescuer for missing websites.\n"
     )
     await update.message.reply_text(help_text, parse_mode="Markdown")
-
-
 
 async def pause_bot(update, context):
     import os, time, asyncio
@@ -485,6 +522,7 @@ def main():
             app = Application.builder().token(BOT_TOKEN).build()
             app.add_handler(CommandHandler("start", help_command, block=False))
             app.add_handler(CommandHandler("help", help_command, block=False))
+            app.add_handler(CommandHandler("commands", help_command, block=False))
             app.add_handler(CommandHandler("scrape", scrape, block=False))
             app.add_handler(CommandHandler("stop", stop_scraper, block=False))
             app.add_handler(CommandHandler("status", status, block=False))

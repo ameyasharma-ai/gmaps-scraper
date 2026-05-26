@@ -55,7 +55,11 @@ All hardcoded limits and timeouts are stored here for easy tuning:
 You can control the entire operation directly from the Telegram app:
 
 ### Core Commands
-- `/scrape [arguments]` - Launches a new scraper instance. (e.g., `/scrape --query "plumbers" --locality "in USA" --city "Chicago" --leads 1500`)
+- `/scrape [arguments]` - Launches a new scraper instance. (e.g., `/scrape --query "plumbers" --locality "in USA" --city "Chicago" --target 1500`)
+  - `--no_agent_smith` : Disables Agent Smith, preventing the bot from autonomously generating a new search query and restarting when the current job finishes.
+  - `--no_website` : Runs the high-speed scraper variant.
+  - `--chunk_size N` : Clears the RAM cache every N leads.
+  - `--end_date YYYY-MM-DD` : Automatically stops the scraper on a scheduled date.
 - `/stop` - Safely halts the current scraping job, ensures the Excel file is compiled, and shuts down the browser.
 
 ### Status & Debugging

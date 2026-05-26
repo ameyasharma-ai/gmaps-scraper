@@ -6,6 +6,17 @@ import argparse
 import json
 import os
 
+import builtins
+from datetime import datetime
+
+
+# Hijack the built-in print function to inject timestamps globally
+original_print = builtins.print
+def timestamped_print(*args, **kwargs):
+    timestamp = datetime.now().strftime("[%Y-%m-%d %H:%M:%S]")
+    original_print(timestamp, *args, **kwargs)
+builtins.print = timestamped_print
+
 # --- LOAD DYNAMIC CONFIGURATION ---
 try:
     with open("config/settings.json", "r", encoding="utf-8") as f:

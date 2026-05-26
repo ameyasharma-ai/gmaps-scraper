@@ -12,6 +12,15 @@ import os
 from dotenv import load_dotenv
 import time
 import json
+import builtins
+from datetime import datetime
+
+# Hijack the built-in print function to inject timestamps globally
+original_print = builtins.print
+def timestamped_print(*args, **kwargs):
+    timestamp = datetime.now().strftime("[%Y-%m-%d %H:%M:%S]")
+    original_print(timestamp, *args, **kwargs)
+builtins.print = timestamped_print
 
 load_dotenv()
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
