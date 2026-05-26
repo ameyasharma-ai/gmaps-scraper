@@ -8,6 +8,8 @@ Make sure if there are multiple socials or emails then they are seperated by com
 CRITICAL RULE: Businesses rarely have ultra-short or generic social media usernames (e.g., facebook.com/joes, instagram.com/home). If a social link looks suspiciously short, generic, or like a placeholder, DISCARD IT entirely.
 CRITICAL RULE: DO NOT strip or remove any query parameters (like ?PT=123 or ?ref=xyz) from the Website URL. Keep the full Website URL exactly as provided.
 
+Make sure you remove any email that looks like analytics, tracking or non-contextual garbage. Strictly remove Sentry ones!
+
 RETURN ONLY VALID JSON WITH THE EXACT KEYS:
 ["Website URL", "Email", "Instagram", "Facebook", "X (Twitter)", "YouTube", "TikTok", "LinkedIn"]
 

@@ -1,5 +1,0 @@
-# Scraped Places Log
-[2026-05-24 13:02] Command: --query "Cafes" --locality "in USA" --city "New York" --target 100 --chunk_size 3 -> Extracted 4 leads.
-[2026-05-24 14:16] Command: --query "Restaurants" --locality "in India" --city "Munger, Bihar" --target 10 --chunk_size 3 -> Extracted 7 leads.
-[2026-05-24 15:07] Command: --query "Restaurants" --locality "in India" --city "Munger, Bihar" --target 10 --no_website -> Extracted 10 leads.
-[2026-05-24 18:43] Command: --query "plumbers" --locality "in USA" --city "Chicago" --target 500 -> Extracted 0 leads.
