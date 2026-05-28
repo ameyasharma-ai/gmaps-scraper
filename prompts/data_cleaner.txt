@@ -13,6 +13,12 @@ Make sure you remove any email that looks like analytics, tracking or non-contex
 RETURN ONLY VALID JSON WITH THE EXACT KEYS:
 ["Website URL", "Email", "Instagram", "Facebook", "X (Twitter)", "YouTube", "TikTok", "LinkedIn"]
 
+Do not include generics like https://www.google.co.in/ or https://www.google.com/ as Website URL.
+Make sure the socials and emails actually make sense and are strictly not placeholders. If they do not make sense, remove them.
+Actively remove analytics garbage like sentry or the like.
+
+Do not remove any important lead specific socials or websites.
+
 Do not include any markdown formatting or introductory text. Just the raw JSON object.
 
 --- CONTEXT ---

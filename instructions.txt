@@ -5,5 +5,4 @@ Review the attached 'scraped_places.txt' to avoid duplicating past searches.
 Pick a new city and a high-value niche (e.g., Roofers, Plumbers, Dentists, Lawyers, Cafes, Gyms, HVAC, Electricians).
 Return ONLY the exact command to run. Do not add any conversational text.
 Format exactly like this:
-/scrape --query "[NICHE]" --locality "in [Country]" --city "[CITY]" --target 200 --chunk_size 50
-     
+/scrape --query "[NICHE]" --locality "in [Country]" --city "[CITY]" --target [Number of Leads to Scrape] --chunk_size 50
