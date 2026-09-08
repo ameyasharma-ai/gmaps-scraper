@@ -25,9 +25,18 @@ builtins.print = timestamped_print
 load_dotenv()
 
 BLACKLISTED_URLS = []
+INTEREST_URLS = []
 try:
     with open("blacklisted_urls.txt", "r") as f:
-        BLACKLISTED_URLS = [line.strip().lower() for line in f if line.strip()]
+        for line in f:
+            line = line.strip().lower()
+            if not line:
+                continue
+            parts = line.split(",")
+            domain = parts[0].strip()
+            BLACKLISTED_URLS.append(domain)
+            if len(parts) > 1 and parts[1].strip() == "website_of_interest":
+                INTEREST_URLS.append(domain)
 except Exception:
     pass
 
@@ -51,11 +60,146 @@ ELEM_TIMEOUT = CONFIG["scraper"].get("element_wait_timeout_ms", 15000)
 GSPREAD_RETRIES = CONFIG["scraper"].get("gspread_max_retries", 5)
 FEED_SCROLL_LIMIT = CONFIG["scraper"].get("feed_scroll_limit", 300)
 
+LLM_CONFIG = CONFIG.get("llm", {})
+PRIMARY_PROVIDER = LLM_CONFIG.get("primary_provider", "gemini")
+PRIMARY_MODEL = LLM_CONFIG.get("primary_model", "gemini-flash-lite-latest")
+FALLBACK_MODELS = LLM_CONFIG.get("fallback_models", [
+    "nvidia/nemotron-nano-9b-v2:free",
+    "openai/gpt-oss-120b:free",
+    "openrouter/free",
+    "tencent/hy3-preview:free",
+    "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
+    "nousresearch/hermes-3-llama-3.1-405b:free",
+    "liquid/lfm-2.5-1.2b-instruct:free",
+    "qwen/qwen3-coder:free"
+])
+GEMINI_KEYS_ENV = LLM_CONFIG.get("gemini_keys_env", ["GEMINI_REVIEWS_API_KEY", "GEMINI_REVIEWS_CLEANER_KEY"])
+OPENROUTER_KEYS_ENV = LLM_CONFIG.get("openrouter_keys_env", ["OPENROUTER_API_KEY", "OPENROUTER_API_KEY_AGENT_SMITH", "OPENROUTER_API_KEY_CLEANER"])
+
+# Gemini Key Pool Manager
+gemini_key_pool = []
+for env_var in GEMINI_KEYS_ENV:
+    val = os.getenv(env_var, "").strip()
+    if val:
+        gemini_key_pool.append((env_var, val))
+
+current_key_idx = 0
+
+# OpenRouter Key Pool Manager
+openrouter_key_pool = []
+for env_var in OPENROUTER_KEYS_ENV:
+    val = os.getenv(env_var, "").strip()
+    if val:
+        openrouter_key_pool.append((env_var, val))
+
+current_or_key_idx = 0
+
+def load_dynamic_settings():
+    global CONFIG, PRIMARY_PROVIDER, PRIMARY_MODEL, FALLBACK_MODELS, GEMINI_KEYS_ENV, OPENROUTER_KEYS_ENV, gemini_key_pool, openrouter_key_pool, LLM_TIMEOUT
+    try:
+        with open("config/settings.json", "r", encoding="utf-8") as f:
+            CONFIG = json.load(f)
+        llm_config = CONFIG.get("llm", {})
+        PRIMARY_PROVIDER = llm_config.get("primary_provider", "gemini")
+        PRIMARY_MODEL = llm_config.get("primary_model", "gemini-flash-lite-latest")
+        FALLBACK_MODELS = llm_config.get("fallback_models", FALLBACK_MODELS)
+        GEMINI_KEYS_ENV = llm_config.get("gemini_keys_env", GEMINI_KEYS_ENV)
+        OPENROUTER_KEYS_ENV = llm_config.get("openrouter_keys_env", OPENROUTER_KEYS_ENV)
+        LLM_TIMEOUT = CONFIG["scraper"].get("llm_api_timeout_seconds", 180)
+        
+        # Reload key pool (preserve index safety)
+        new_pool = []
+        for env_var in GEMINI_KEYS_ENV:
+            val = os.getenv(env_var, "").strip()
+            if val:
+                new_pool.append((env_var, val))
+        gemini_key_pool = new_pool
+        
+        # Reload OR key pool
+        new_or_pool = []
+        for env_var in OPENROUTER_KEYS_ENV:
+            val = os.getenv(env_var, "").strip()
+            if val:
+                new_or_pool.append((env_var, val))
+        openrouter_key_pool = new_or_pool
+    except Exception:
+        pass
+
+def get_current_gemini_key():
+    if not gemini_key_pool:
+        return None, None
+    return gemini_key_pool[current_key_idx]
+
+def rotate_gemini_key():
+    global current_key_idx
+    if not gemini_key_pool or len(gemini_key_pool) <= 1:
+        return False
+    current_key_idx = (current_key_idx + 1) % len(gemini_key_pool)
+    name, _ = gemini_key_pool[current_key_idx]
+    print(f"[Key Rotator] Rate limit or quota hit. Rotating to next Gemini key: {name}")
+    return True
+
+def get_current_openrouter_key():
+    if not openrouter_key_pool:
+        return None, None
+    return openrouter_key_pool[current_or_key_idx]
+
+def rotate_openrouter_key():
+    global current_or_key_idx
+    if not openrouter_key_pool or len(openrouter_key_pool) <= 1:
+        return False
+    current_or_key_idx = (current_or_key_idx + 1) % len(openrouter_key_pool)
+    name, _ = openrouter_key_pool[current_or_key_idx]
+    print(f"[OpenRouter Key Rotator] Rate limit or quota hit. Rotating to next OpenRouter key: {name}")
+    return True
+
 
 import json
 
 
 
+
+def clean_business_name(name):
+    if not name:
+        return ""
+    return re.sub(r'\s+', ' ', str(name).strip().lower())
+
+def get_canonical_maps_key(url):
+    if not url:
+        return ""
+    # 1. Try to extract hex coordinate pair e.g. 0x39ed5f702013df2f:0xb5bfef223d5fd61b
+    hex_match = re.search(r'(0x[0-9a-fA-F]+:0x[0-9a-fA-F]+)', url)
+    if hex_match:
+        return hex_match.group(1).lower()
+    
+    # 2. Try to extract CID/Place ID e.g. ChIJ...
+    chij_match = re.search(r'(ChIJ[a-zA-Z0-9_-]{23,})', url)
+    if chij_match:
+        return chij_match.group(1)
+        
+    # 3. Fallback to name in path e.g. /place/Name
+    place_match = re.search(r'/place/([^/]+)', url)
+    if place_match:
+        return place_match.group(1).replace('+', ' ').lower()
+        
+    return url.strip().lower()
+
+class GeminiRateLimiter:
+    def __init__(self, max_rpm=10):
+        self.max_rpm = max_rpm
+        self.request_times = []
+
+    async def wait_if_needed(self):
+        now = time.time()
+        self.request_times = [t for t in self.request_times if now - t < 60]
+        if len(self.request_times) >= self.max_rpm:
+            sleep_time = 60 - (now - self.request_times[0])
+            if sleep_time > 0:
+                print(f"      [Rate Limiter] Approaching Gemini RPM limit. Pacing: sleeping for {sleep_time:.2f}s...")
+                await asyncio.sleep(sleep_time)
+        self.request_times.append(time.time())
+
+gemini_limiter = GeminiRateLimiter(max_rpm=10)
 
 async def interruptible_sleep(seconds):
     for _ in range(int(seconds)):
@@ -65,15 +209,8 @@ async def interruptible_sleep(seconds):
     return True
 
 async def extract_city_state_llm(address):
-    models = [
-        "openai/gpt-oss-120b:free",
-        "tencent/hy3-preview:free",
-        "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
-        "nousresearch/hermes-3-llama-3.1-405b:free",
-        "liquid/lfm-2.5-1.2b-instruct:free",
-        "qwen/qwen3-coder:free",
-        "nvidia/nemotron-nano-9b-v2:free"
-    ]
+    load_dynamic_settings()
+    models = FALLBACK_MODELS
     
     try:
         with open("prompts/city_state_extractor.txt", "r", encoding="utf-8") as f:
@@ -89,49 +226,117 @@ async def extract_city_state_llm(address):
     }
     
     async with aiohttp.ClientSession() as session:
-        for model in models:
-            payload = {
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}]
+        # PRIMARY: Try Google Gemini API first
+        if PRIMARY_PROVIDER == "gemini":
+            gemini_payload = {
+                "contents": [{"parts": [{"text": prompt}]}]
             }
-            try:
-                async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=LLM_TIMEOUT) as response:
-                    if response.status == 200:
-                        data = await response.json()
-                        if "choices" in data and len(data["choices"]) > 0:
-                            content = data["choices"][0]["message"]["content"].strip()
-                            import re
-                            loc_match = re.search(r'LOCALITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
-                            city_match = re.search(r'CITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
-                            state_match = re.search(r'STATE:\s*(.*?)\s*\|', content, re.IGNORECASE)
-                            country_match = re.search(r'COUNTRY:\s*(.*?)$', content, re.IGNORECASE)
-                            if loc_match and city_match and state_match and country_match:
-                                l = loc_match.group(1).strip()
-                                c = city_match.group(1).strip()
-                                s = state_match.group(1).strip()
-                                co = country_match.group(1).strip()
-                                print(f"      [LLM Fallback] Successfully parsed with {model}: Locality='{l}', City='{c}', State='{s}', Country='{co}'")
-                                return l, c, s, co
-                    elif response.status == 429:
-                        await asyncio.sleep(2)
-            except Exception:
-                pass
+            for attempt in range(2):
+                var_name, gemini_key = get_current_gemini_key()
+                if not gemini_key:
+                    break
+                gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{PRIMARY_MODEL}:generateContent?key={gemini_key}"
+                try:
+                    await gemini_limiter.wait_if_needed()
+                    async with session.post(gemini_url, json=gemini_payload, timeout=LLM_TIMEOUT) as response:
+                        if response.status == 200:
+                            data = await response.json()
+                            if "candidates" in data and len(data["candidates"]) > 0:
+                                content = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                                import re
+                                loc_match = re.search(r'LOCALITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                                city_match = re.search(r'CITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                                state_match = re.search(r'STATE:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                                country_match = re.search(r'COUNTRY:\s*(.*?)$', content, re.IGNORECASE)
+                                if loc_match and city_match and state_match and country_match:
+                                    l = loc_match.group(1).strip()
+                                    c = city_match.group(1).strip()
+                                    s = state_match.group(1).strip()
+                                    co = country_match.group(1).strip()
+                                    print(f"      [Gemini API] Successfully parsed Locality='{l}', City='{c}', State='{s}', Country='{co}'")
+                                    return l, c, s, co
+                        elif response.status == 429:
+                            err_data = await response.json()
+                            retry_seconds = 5
+                            try:
+                                for detail in err_data.get("error", {}).get("details", []):
+                                    if "retryDelay" in detail:
+                                        delay_str = detail["retryDelay"]
+                                        match = re.search(r'(\d+)', delay_str)
+                                        if match:
+                                            retry_seconds = int(match.group(1))
+                                            break
+                            except Exception:
+                                pass
+                            sleep_time = retry_seconds + 5
+                            print(f"      [Gemini API] Rate limited (429) using key {var_name}.")
+                            if rotate_gemini_key():
+                                print("      [Gemini API] Rotated key. Retrying immediately...")
+                                continue
+                            else:
+                                print(f"      [Gemini API] No alternative keys available. Waiting {sleep_time}s before retrying (Attempt {attempt+1}/2)...")
+                                if not await interruptible_sleep(sleep_time): return "Failed to extract", "Failed to extract", "Failed to extract", "Failed to extract"
+                                continue
+                        else:
+                            print(f"      [Gemini API] Error: {response.status} - {await response.text()}")
+                            break
+                except Exception as e:
+                    print(f"      [Gemini API] Exception: {e}")
+                    await asyncio.sleep(2)
+
+        # FALLBACK: OpenRouter cascade
+        for model in models:
+            for attempt in range(2):
+                var_name, or_key = get_current_openrouter_key()
+                if not or_key:
+                    break
+                headers = {
+                    "Authorization": f"Bearer {or_key}",
+                    "Content-Type": "application/json"
+                }
+                payload = {
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}]
+                }
+                try:
+                    async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=20) as response:
+                        if response.status == 200:
+                            data = await response.json()
+                            if "choices" in data and len(data["choices"]) > 0:
+                                content = data["choices"][0]["message"]["content"].strip()
+                                import re
+                                loc_match = re.search(r'LOCALITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                                city_match = re.search(r'CITY:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                                state_match = re.search(r'STATE:\s*(.*?)\s*\|', content, re.IGNORECASE)
+                                country_match = re.search(r'COUNTRY:\s*(.*?)$', content, re.IGNORECASE)
+                                if loc_match and city_match and state_match and country_match:
+                                    l = loc_match.group(1).strip()
+                                    c = city_match.group(1).strip()
+                                    s = state_match.group(1).strip()
+                                    co = country_match.group(1).strip()
+                                    print(f"      [LLM Fallback] Successfully parsed with {model}: Locality='{l}', City='{c}', State='{s}', Country='{co}'")
+                                    return l, c, s, co
+                        elif response.status == 429:
+                            print(f"      [LLM Fallback] Rate limited (429) for {model} using key {var_name}.")
+                            if rotate_openrouter_key():
+                                print("      [LLM Fallback] Rotated OpenRouter key. Retrying immediately...")
+                                continue
+                            else:
+                                print("      [LLM Fallback] No alternative OpenRouter keys. Trying next model...")
+                                break
+                        else:
+                            break
+                except Exception:
+                    break
                 
     return "Failed to extract", "Failed to extract", "Failed to extract", "Failed to extract"
 
 async def generate_review_overview(reviews_text):
+    load_dynamic_settings()
     if not reviews_text or len(reviews_text) < 10:
         return ""
         
-    models = [
-        "openai/gpt-oss-120b:free",
-        "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
-        "nousresearch/hermes-3-llama-3.1-405b:free",
-        "qwen/qwen3-coder:free",
-        "nvidia/nemotron-nano-9b-v2:free",
-        "liquid/lfm-2.5-1.2b-instruct:free",
-        "tencent/hy3-preview:free"
-    ]
+    models = FALLBACK_MODELS
     
     try:
         with open("prompts/review_analysis.txt", "r", encoding="utf-8") as f:
@@ -148,37 +353,71 @@ async def generate_review_overview(reviews_text):
     
     async with aiohttp.ClientSession() as session:
         # PRIMARY: Try Google Gemini API first
-        gemini_key = os.getenv("GEMINI_REVIEWS_API_KEY", "").strip()
-        gemini_success = False
-        if gemini_key:
+        if PRIMARY_PROVIDER == "gemini":
             gemini_payload = {
                 "contents": [{"parts": [{"text": prompt}]}]
             }
-            gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
-            try:
-                async with session.post(gemini_url, json=gemini_payload, timeout=LLM_TIMEOUT) as response:
-                    if response.status == 200:
-                        data = await response.json()
-                        if "candidates" in data and len(data["candidates"]) > 0:
-                            content = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                            content = content.replace('"', '').replace('\n', ' ')
-                            print("  [Gemini API] Successfully generated review analysis.")
-                            return content
-                    else:
-                        print(f"  [Gemini API] Error: {response.status} - {await response.text()}")
-            except Exception as e:
-                print(f"  [Gemini API] Exception: {e}")
+            for attempt in range(2):
+                var_name, gemini_key = get_current_gemini_key()
+                if not gemini_key:
+                    break
+                gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{PRIMARY_MODEL}:generateContent?key={gemini_key}"
+                try:
+                    await gemini_limiter.wait_if_needed()
+                    async with session.post(gemini_url, json=gemini_payload, timeout=LLM_TIMEOUT) as response:
+                        if response.status == 200:
+                            data = await response.json()
+                            if "candidates" in data and len(data["candidates"]) > 0:
+                                content = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                                content = content.replace('"', '').replace('\n', ' ')
+                                print("  [Gemini API] Successfully generated review analysis.")
+                                return content
+                        elif response.status == 429:
+                            err_data = await response.json()
+                            retry_seconds = 5
+                            try:
+                                for detail in err_data.get("error", {}).get("details", []):
+                                    if "retryDelay" in detail:
+                                        delay_str = detail["retryDelay"]
+                                        match = re.search(r'(\d+)', delay_str)
+                                        if match:
+                                            retry_seconds = int(match.group(1))
+                                            break
+                            except Exception:
+                                pass
+                            sleep_time = retry_seconds + 5
+                            print(f"  [Gemini API] Rate limited (429) using key {var_name}.")
+                            if rotate_gemini_key():
+                                print("  [Gemini API] Rotated key. Retrying immediately...")
+                                continue
+                            else:
+                                print(f"  [Gemini API] No alternative keys available. Waiting {sleep_time}s before retrying (Attempt {attempt+1}/2)...")
+                                if not await interruptible_sleep(sleep_time): return ""
+                                continue
+                        else:
+                            print(f"  [Gemini API] Error: {response.status} - {await response.text()}")
+                            break
+                except Exception as e:
+                    print(f"  [Gemini API] Exception: {e}")
+                    await asyncio.sleep(2)
                 
         # FALLBACK: Loop through OpenRouter models with 5 retries each if Gemini fails
         print("  [OpenRouter API] Falling back to OpenRouter...")
         for model in models:
-            payload = {
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}]
-            }
-            for attempt in range(GSPREAD_RETRIES):
+            for attempt in range(2):
+                var_name, or_key = get_current_openrouter_key()
+                if not or_key:
+                    break
+                headers = {
+                    "Authorization": f"Bearer {or_key}",
+                    "Content-Type": "application/json"
+                }
+                payload = {
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}]
+                }
                 try:
-                    async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=LLM_TIMEOUT) as response:
+                    async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=20) as response:
                         if response.status == 200:
                             data = await response.json()
                             if "choices" in data and len(data["choices"]) > 0:
@@ -188,32 +427,35 @@ async def generate_review_overview(reviews_text):
                                 return content
                         elif response.status == 401:
                             print("  [OpenRouter API] Error: 401 Unauthorized. Key is invalid. Skipping all OpenRouter models.")
-                            break # Break the attempt loop
-                        elif response.status in [429, 408, 502, 503, 504]:
-                            print(f"  [OpenRouter API] {response.status} for {model}. Retrying in 10s (Attempt {attempt+1}/5)...")
+                            return ""
+                        elif response.status == 429:
+                            print(f"  [OpenRouter API] Rate limited (429) for {model} using key {var_name}.")
+                            if rotate_openrouter_key():
+                                print("  [OpenRouter API] Rotated OpenRouter key. Retrying immediately...")
+                                continue
+                            else:
+                                print(f"  [OpenRouter API] No alternative OpenRouter keys available. Skipping model.")
+                                break
+                        elif response.status in [408, 502, 503, 504]:
+                            print(f"  [OpenRouter API] {response.status} for {model}. Retrying in 10s...")
                             if not await interruptible_sleep(10): return ""
                         else:
                             print(f"  [OpenRouter API] Error: {response.status}. Trying next model...")
-                            break # Unhandled error, skip to next model
+                            break
                 except asyncio.TimeoutError:
-                    print(f"  [OpenRouter API] Timeout for {model}. Retrying in 10s (Attempt {attempt+1}/5)...")
+                    print(f"  [OpenRouter API] Timeout for {model}. Retrying in 10s...")
                     if not await interruptible_sleep(10): return ""
                 except Exception as e:
                     print(f"  [OpenRouter API] Exception for {model}: {e}. Trying next model...")
                     break
-                    
-            if 'response' in locals() and hasattr(response, 'status') and response.status == 401:
                 break # Break the model loop if key is dead
                 
     return ""
 
 async def clean_lead_with_llm(lead_dict):
-    gemini_key = os.getenv("GEMINI_REVIEWS_CLEANER_KEY", "").strip()
+    load_dynamic_settings()
     openrouter_key = os.getenv("OPENROUTER_API_KEY_CLEANER", "").strip()
     
-    if not gemini_key and not openrouter_key:
-        return lead_dict.copy()
-
     context_str = (
         f"Client ID: {lead_dict.get('Client ID', '')}\n"
         f"Date: {lead_dict.get('Date', '')}\n"
@@ -242,20 +484,11 @@ async def clean_lead_with_llm(lead_dict):
         print(f"Error loading prompt data_cleaner.txt: {e}")
         return lead_dict.copy()
 
-    gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
     gemini_payload = {
         "contents": [{"parts": [{"text": prompt}]}]
     }
 
-    models = [
-        "openai/gpt-oss-120b:free",
-        "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
-        "nousresearch/hermes-3-llama-3.1-405b:free",
-        "qwen/qwen3-coder:free",
-        "nvidia/nemotron-nano-9b-v2:free",
-        "liquid/lfm-2.5-1.2b-instruct:free",
-        "tencent/hy3-preview:free"
-    ]
+    models = FALLBACK_MODELS
 
     headers = {
         "Authorization": f"Bearer {openrouter_key}",
@@ -268,42 +501,85 @@ async def clean_lead_with_llm(lead_dict):
     try:
         import re, json
         async with aiohttp.ClientSession() as session:
-            if gemini_key:
-                print("  [LLM Cleaner] Sending raw data to Gemini (gemini-2.5-flash) for deep cleaning...")
-                async with session.post(gemini_url, json=gemini_payload, timeout=LLM_TIMEOUT) as response:
-                    if response.status == 200:
-                        data = await response.json()
-                        if "candidates" in data and len(data["candidates"]) > 0:
-                            content = data["candidates"][0]["content"]["parts"][0]["text"].strip()
-                            json_match = re.search(r'\{.*\}', content, re.DOTALL)
-                            if json_match:
+            if PRIMARY_PROVIDER == "gemini":
+                for attempt in range(2):
+                    var_name, gemini_key = get_current_gemini_key()
+                    if not gemini_key:
+                        break
+                    gemini_url = f"https://generativelanguage.googleapis.com/v1beta/models/{PRIMARY_MODEL}:generateContent?key={gemini_key}"
+                    print(f"  [LLM Cleaner] Sending raw data to Gemini ({PRIMARY_MODEL}) using key {var_name} for deep cleaning...")
+                    try:
+                        await gemini_limiter.wait_if_needed()
+                        async with session.post(gemini_url, json=gemini_payload, timeout=LLM_TIMEOUT) as response:
+                            if response.status == 200:
+                                data = await response.json()
+                                if "candidates" in data and len(data["candidates"]) > 0:
+                                    content = data["candidates"][0]["content"]["parts"][0]["text"].strip()
+                                    json_match = re.search(r'\{.*\}', content, re.DOTALL)
+                                    if json_match:
+                                        try:
+                                            parsed = json.loads(json_match.group(0))
+                                            for key in ["Website URL", "Email", "Instagram", "Facebook", "X (Twitter)", "YouTube", "TikTok", "LinkedIn"]:
+                                                if key in parsed:
+                                                    val = str(parsed[key]).strip()
+                                                    if val.lower() in ["none", "null", "n/a", ""]:
+                                                        val = ""
+                                                    cleaned_lead[key] = val
+                                            print("  [LLM Cleaner] Successfully cleaned data!")
+                                            gemini_success = True
+                                            break
+                                        except json.JSONDecodeError:
+                                            print("  [LLM Cleaner] Error: Failed to parse JSON response.")
+                                            break
+                                    else:
+                                        print("  [LLM Cleaner] Error: No JSON found in response.")
+                                        break
+                            elif response.status == 429:
+                                err_data = await response.json()
+                                retry_seconds = 5
                                 try:
-                                    parsed = json.loads(json_match.group(0))
-                                    for key in ["Website URL", "Email", "Instagram", "Facebook", "X (Twitter)", "YouTube", "TikTok", "LinkedIn"]:
-                                        if key in parsed:
-                                            val = str(parsed[key]).strip()
-                                            if val.lower() in ["none", "null", "n/a", ""]:
-                                                val = ""
-                                            cleaned_lead[key] = val
-                                    print("  [LLM Cleaner] Successfully cleaned data!")
-                                    gemini_success = True
-                                except json.JSONDecodeError:
-                                    print("  [LLM Cleaner] Error: Failed to parse JSON response.")
+                                    for detail in err_data.get("error", {}).get("details", []):
+                                        if "retryDelay" in detail:
+                                            delay_str = detail["retryDelay"]
+                                            match = re.search(r'(\d+)', delay_str)
+                                            if match:
+                                                retry_seconds = int(match.group(1))
+                                                break
+                                except Exception:
+                                    pass
+                                sleep_time = retry_seconds + 5
+                                print(f"  [LLM Cleaner] Rate limited (429) using key {var_name}.")
+                                if rotate_gemini_key():
+                                    print("  [LLM Cleaner] Rotated key. Retrying immediately...")
+                                    continue
+                                else:
+                                    print(f"  [LLM Cleaner] No alternative keys available. Waiting {sleep_time}s before retrying (Attempt {attempt+1}/2)...")
+                                    if not await interruptible_sleep(sleep_time): return cleaned_lead
+                                    continue
                             else:
-                                print("  [LLM Cleaner] Error: No JSON found in response.")
-                    else:
-                        print(f"  [LLM Cleaner] API Error: {response.status} - Gemini failed.")
+                                print(f"  [LLM Cleaner] API Error: {response.status} - Gemini failed.")
+                                break
+                    except Exception as e:
+                        print(f"  [LLM Cleaner] Exception during cleaning call: {e}")
+                        await asyncio.sleep(2)
 
-            if not gemini_success and openrouter_key:
+            if not gemini_success:
                 print("  [LLM Cleaner] Falling back to OpenRouter cascade...")
                 for model in models:
-                    payload = {
-                        "model": model,
-                        "messages": [{"role": "user", "content": prompt}]
-                    }
-                    for attempt in range(GSPREAD_RETRIES):
+                    for attempt in range(2):
+                        var_name, or_key = get_current_openrouter_key()
+                        if not or_key:
+                            break
+                        headers = {
+                            "Authorization": f"Bearer {or_key}",
+                            "Content-Type": "application/json"
+                        }
+                        payload = {
+                            "model": model,
+                            "messages": [{"role": "user", "content": prompt}]
+                        }
                         try:
-                            async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=LLM_TIMEOUT) as response:
+                            async with session.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=20) as response:
                                 if response.status == 200:
                                     data = await response.json()
                                     if "choices" in data and len(data["choices"]) > 0:
@@ -326,14 +602,22 @@ async def clean_lead_with_llm(lead_dict):
                                 elif response.status == 401:
                                     print("  [LLM Cleaner] Error: 401 Unauthorized for OpenRouter. Skipping cascade.")
                                     return cleaned_lead
-                                elif response.status in [429, 408, 502, 503, 504]:
-                                    print(f"  [LLM Cleaner] {response.status} for {model}. Retrying in 10s (Attempt {attempt+1}/5)...")
+                                elif response.status == 429:
+                                    print(f"  [LLM Cleaner] Rate limited (429) for {model} using key {var_name}.")
+                                    if rotate_openrouter_key():
+                                        print("  [LLM Cleaner] Rotated OpenRouter key. Retrying immediately...")
+                                        continue
+                                    else:
+                                        print("  [LLM Cleaner] No alternative OpenRouter keys. Trying next model...")
+                                        break
+                                elif response.status in [408, 502, 503, 504]:
+                                    print(f"  [LLM Cleaner] {response.status} for {model}. Retrying in 10s...")
                                     if not await interruptible_sleep(10): return cleaned_lead
                                 else:
                                     print(f"  [LLM Cleaner] Error {response.status} for {model}. Trying next model...")
                                     break
                         except asyncio.TimeoutError:
-                            print(f"  [LLM Cleaner] Timeout for {model}. Retrying in 10s (Attempt {attempt+1}/5)...")
+                            print(f"  [LLM Cleaner] Timeout for {model}. Retrying in 10s...")
                             if not await interruptible_sleep(10): return cleaned_lead
                         except Exception as e:
                             print(f"  [LLM Cleaner] Exception for {model}: {e}. Trying next model...")
@@ -703,6 +987,9 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
         if current_headers != COLUMNS:
             print("[INFO] Google Sheets headers missing or outdated. Generating CRM headers...")
             gs_worksheet.update(values=[COLUMNS], range_name="A1")
+            
+        # Format the sheet (Header Bold, Column A Left-Aligned)
+        try:
             sh.batch_update({
                 "requests": [
                     {
@@ -721,9 +1008,27 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             },
                             "fields": "userEnteredFormat.textFormat"
                         }
+                    },
+                    {
+                        "repeatCell": {
+                            "range": {
+                                "sheetId": gs_worksheet.id,
+                                "startRowIndex": 0,
+                                "startColumnIndex": 0,
+                                "endColumnIndex": 1
+                            },
+                            "cell": {
+                                "userEnteredFormat": {
+                                    "horizontalAlignment": "LEFT"
+                                }
+                            },
+                            "fields": "userEnteredFormat.horizontalAlignment"
+                        }
                     }
                 ]
             })
+        except Exception as e:
+            print(f"[WARNING] Could not format Google Sheet: {e}")
 
         # Fetch historical data to find the next empty row automatically
         all_records = gs_worksheet.get_all_values()
@@ -743,7 +1048,10 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                 url_idx = headers.index("Maps URL")
                 for row in all_records[1:]:
                     if len(row) > max(name_idx, url_idx):
-                        seen_leads.add((row[name_idx].strip(), row[url_idx].strip()))
+                        name_clean = clean_business_name(row[name_idx])
+                        url_canon = get_canonical_maps_key(row[url_idx])
+                        if name_clean or url_canon:
+                            seen_leads.add((name_clean, url_canon))
                 print(f"[INFO] Deduplication active: Loaded {len(seen_leads)} unique historical leads.")
                 
                 # --- SELF-HEALING CRM SYNC ---
@@ -813,17 +1121,40 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
             page = pages[0] if pages else await context.new_page()
             await Stealth().apply_stealth_async(page)
             
-            full_query = f"{search_query} {locality} {city}".strip()
+            full_query = " ".join([p for p in [search_query, locality, city] if p]).strip()
             search_url = f"https://www.google.com/maps/search/{quote_plus(full_query)}"
-            await page.goto(search_url)
-            
-            feed_selector = 'div[role="feed"]'
             try:
-                await page.wait_for_selector(feed_selector, timeout=ELEM_TIMEOUT)
+                await page.goto(search_url, wait_until="domcontentloaded", timeout=45000)
+            except Exception as nav_e:
+                await page.goto(search_url, timeout=45000)
+            
+            # Dismiss any cookie/consent dialog if present
+            try:
+                consent_btn = await page.query_selector('button[aria-label*="Accept"], button:has-text("Accept all"), button:has-text("I agree")')
+                if consent_btn:
+                    await consent_btn.click()
+                    await page.wait_for_timeout(2000)
             except Exception:
-                print("Could not find the feed container. Exiting.")
-                await context.close()
-                return
+                pass
+            
+            feed_selectors = ['div[role="feed"]', 'div[aria-label*="Results for"]', 'div.m6QErb[aria-label]', 'div.m6QErb.DZiLbe', 'div[role="main"]']
+            found_feed = False
+            for sel in feed_selectors:
+                try:
+                    await page.wait_for_selector(sel, timeout=12000)
+                    feed_selector = sel
+                    found_feed = True
+                    break
+                except Exception:
+                    continue
+            
+            if not found_feed:
+                if await page.query_selector('h1.DUwDvf') or await page.query_selector('a[href*="google.com/maps/place/"]'):
+                    feed_selector = 'div.m6QErb'
+                else:
+                    print("Could not find the feed container. Exiting.")
+                    await context.close()
+                    return
                 
             scraped_urls = set()
             client_id_counter = client_id_start
@@ -857,6 +1188,58 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                     pass
                     
                 cards = await page.query_selector_all('a[href*="https://www.google.com/maps/place/"]')
+                
+                # Fast pre-filtering to check if we have any new cards to process
+                has_new_leads = False
+                for card in cards:
+                    try:
+                        url = await card.get_attribute("href")
+                        name = await card.get_attribute("aria-label")
+                        if url and name:
+                            new_key = (clean_business_name(name), get_canonical_maps_key(url))
+                            if new_key not in seen_leads:
+                                has_new_leads = True
+                                break
+                            else:
+                                scraped_urls.add(url)
+                    except Exception:
+                        pass
+                        
+                if not has_new_leads and not end_reached:
+                    print("[INFO] Scanning visible listings (all are duplicates). Scrolling down to find new leads...")
+                    scroll_count = 0
+                    while not has_new_leads and not end_reached and scroll_count < 10:
+                        if cards:
+                            try:
+                                await cards[-1].hover()
+                                await cards[-1].focus()
+                                await page.keyboard.press("PageDown")
+                                await page.keyboard.press("PageDown")
+                            except Exception:
+                                pass
+                        await page.wait_for_timeout(1500)
+                        
+                        end_marker = await page.query_selector('span:has-text("You\'ve reached the end of the list.")')
+                        if end_marker and await end_marker.is_visible():
+                            end_reached = True
+                            break
+                            
+                        cards = await page.query_selector_all('a[href*="https://www.google.com/maps/place/"]')
+                        for card in cards:
+                            try:
+                                url = await card.get_attribute("href")
+                                name = await card.get_attribute("aria-label")
+                                if url and name:
+                                    new_key = (clean_business_name(name), get_canonical_maps_key(url))
+                                    if new_key not in seen_leads:
+                                        has_new_leads = True
+                                        break
+                                    else:
+                                        scraped_urls.add(url)
+                            except Exception:
+                                pass
+                        scroll_count += 1
+                    continue
                 
                 new_items = []
                 for card in cards:
@@ -912,11 +1295,12 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                     
                     safe_name_attr = name_attr.encode('ascii', 'replace').decode('ascii')
                     # Fast Deduplication Check (Name + Maps URL)
-                    if (name_attr.strip(), url.strip()) in seen_leads:
+                    new_key = (clean_business_name(name_attr), get_canonical_maps_key(url))
+                    if new_key in seen_leads:
                         print(f"[SKIP] Duplicate detected: '{safe_name_attr}'. Already in database. Skipping...")
                         continue
                         
-                    seen_leads.add((name_attr.strip(), url.strip()))
+                    seen_leads.add(new_key)
                     
                     # Write live status to file for Telegram Bot
                     try:
@@ -966,18 +1350,19 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                 phone_attr = await pe.get_attribute('data-item-id')
                                 if phone_attr:
                                     p_num = phone_attr.replace('phone:tel:', '').strip()
-                                    if p_num and p_num not in phones:
-                                        phones.append(p_num)
+                                    clean_p = extract_phone_from_url_or_text(p_num) or p_num
+                                    if clean_p and clean_p not in phones:
+                                        phones.append(clean_p)
+                            
+                            # Deep Extraction Trick 1: Extract from initial website/WA link
+                            if website:
+                                extracted_wa_phone = extract_phone_from_url_or_text(website)
+                                if extracted_wa_phone and extracted_wa_phone not in phones:
+                                    phones.append(extracted_wa_phone)
+                                    print(f"  [Google Maps] | {'Phone (WA Link)'.ljust(11)} | {extracted_wa_phone}")
+
                             phone = " / ".join(phones)
-                            # Sanitize Phone (strip alphabets and clamp length)
-                            phone_clean = re.sub(r'[A-Za-z]', '', phone).strip()
-                            if len(phone_clean) > 30:
-                                phone_clean = phone_clean[:30]
-                            # Ensure standard format
-                            if phone_clean and not phone_clean.startswith('+'):
-                                phone_clean = '+' + phone_clean
-                            phone = phone_clean
-                            print(f"  [Google Maps] | {'Phone'.ljust(11)} | {phone}")
+                            print(f"  [Google Maps] | {'Phone'.ljust(11)} | {phone if phone else 'Not Found'}")
                             
                             website = ""
                             # MAXIMUM SECURITY WEBSITE EXTRACTION: 3-loop polling over ~4.5 seconds to bypass React hydration
@@ -1036,19 +1421,81 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             print(f"  [Google Maps] | {'Website'.ljust(11)} | {website if website else 'Not Found'}")
                             
                             is_blacklisted = False
+                            is_of_interest = False
                             if website:
                                 wl = website.lower()
-                                for bl in BLACKLISTED_URLS:
-                                    if bl in wl:
-                                        is_blacklisted = True
-                                        break
+                                if any(dom in wl for dom in INTEREST_URLS):
+                                    is_of_interest = True
+                                    is_blacklisted = True
+                                else:
+                                    for bl in BLACKLISTED_URLS:
+                                        if bl in wl:
+                                            is_blacklisted = True
+                                            break
                                         
                             if website and not is_blacklisted:
                                 print(f"  [SKIP] Found valid website ({website}). Hunting for No-Website leads only. Skipping.")
                                 continue
                             elif is_blacklisted:
-                                print(f"  [Google Maps] | {'Website'.ljust(11)} | Blacklisted domain ({website}). Treating as NO-WEBSITE.")
-                                website = ""
+                                if is_of_interest:
+                                    print(f"  [Google Maps] | {'Website'.ljust(11)} | Website of Interest ({website}). NOT skipping.")
+                                else:
+                                    print(f"  [Google Maps] | {'Website'.ljust(11)} | Blacklisted domain ({website}). Treating as NO-WEBSITE.")
+                                    website = ""
+
+                            # Deep Extraction Trick 2: Check website link & anchor tags for additional numbers
+                            if website:
+                                extracted_wa_phone = extract_phone_from_url_or_text(website)
+                                if extracted_wa_phone and extracted_wa_phone not in phones:
+                                    phones.append(extracted_wa_phone)
+                                    phone = " / ".join(phones)
+                                    print(f"  [Google Maps] | {'Phone (WA/Web)'.ljust(11)} | {extracted_wa_phone}")
+
+                            # Extract socials directly from Maps DOM early to apply early-skip check
+                            maps_socials = {
+                                "Facebook": set(), "Instagram": set(), "LinkedIn": set(),
+                                "X (Twitter)": set(), "YouTube": set(), "TikTok": set(),
+                            }
+                            maps_links = await detail_page.query_selector_all('a[href]')
+                            for link in maps_links:
+                                href = await link.get_attribute('href')
+                                if href:
+                                    hl = href.lower()
+                                    if 'facebook.com' in hl: maps_socials["Facebook"].add(href)
+                                    elif 'instagram.com' in hl: maps_socials["Instagram"].add(href)
+                                    elif 'linkedin.com' in hl: maps_socials["LinkedIn"].add(href)
+                                    elif 'twitter.com' in hl or 'x.com' in hl: maps_socials["X (Twitter)"].add(href)
+                                    elif 'youtube.com' in hl: maps_socials["YouTube"].add(href)
+                                    elif 'tiktok.com' in hl: maps_socials["TikTok"].add(href)
+
+                            # Deep Extraction Trick 3: Check all links and page text for phone / WA links
+                            for link in maps_links:
+                                href = await link.get_attribute('href') or ""
+                                text = await link.inner_text() or ""
+                                extracted = extract_phone_from_url_or_text(href) or extract_phone_from_url_or_text(text)
+                                if extracted and extracted not in phones:
+                                    phones.append(extracted)
+                                    phone = " / ".join(phones)
+                                    print(f"  [Google Maps] | {'Phone (Page Link)'.ljust(11)} | {extracted}")
+                                    
+                            if len(phones) == 0:
+                                # Quick regex check on full page text for Indian phone
+                                try:
+                                    page_body_text = await detail_page.evaluate("() => document.body.innerText")
+                                    body_phone = extract_phone_from_url_or_text(page_body_text[:3000])
+                                    if body_phone and body_phone not in phones:
+                                        phones.append(body_phone)
+                                        phone = " / ".join(phones)
+                                        print(f"  [Google Maps] | {'Phone (Page Text)'.ljust(11)} | {body_phone}")
+                                except Exception:
+                                    pass
+
+                            has_phone = bool(phone.strip())
+                            has_socials = any(len(maps_socials[social]) > 0 for social in ["Instagram", "Facebook", "LinkedIn", "X (Twitter)", "YouTube", "TikTok"])
+
+                            if not (has_phone or has_socials or is_of_interest):
+                                print(f"  [SKIP] '{safe_name}' has no phone number or socials. Skipping lead (early check).")
+                                continue
                                     
                             # Extract Ratings and Reviews
                             rating = ""
@@ -1086,7 +1533,12 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                         }
                                     }
                                 }''')
-                                await detail_page.wait_for_timeout(3000) # Give the table time to render
+                                # Wait dynamically for the schedule table to render (max 1.2s, check every 100ms)
+                                for _ in range(12):
+                                    table = await detail_page.query_selector('table.eKPi5e, table[class*="schedule"]')
+                                    if table:
+                                        break
+                                    await detail_page.wait_for_timeout(100)
                                     
                                 # Extract table
                                 table = await detail_page.query_selector('table.eKPi5e, table[class*="schedule"]')
@@ -1214,14 +1666,32 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                         country_found = "United States"
                                         is_robust = True
                                     else:
+                                        # Indian Address Parser: ..., City, State PINCODE (optionally with India)
                                         parts = [p.strip() for p in address.split(',')]
-                                        if len(parts) >= 4 and any(us in address.lower() for us in ['united states', 'usa', ' us']):
-                                            city_found = parts[-3]
-                                            state_found = parts[-2]
-                                            country_found = parts[-1]
-                                            loc_found = parts[-4] if len(parts) >= 4 else ""
-                                            if len(state_found) <= 4:
-                                                is_robust = True
+                                        if len(parts) >= 2:
+                                            if parts[-1].lower() in ["india", "ind"]:
+                                                parts.pop()
+                                            if len(parts) >= 2:
+                                                last_part = parts[-1]
+                                                pin_match = re.search(r'\b\d{6}\b', last_part)
+                                                if pin_match:
+                                                    pin = pin_match.group(0)
+                                                    state_found = last_part.replace(pin, '').strip().strip('-').strip()
+                                                    city_found = parts[-2]
+                                                    loc_found = parts[-3] if len(parts) >= 3 else ""
+                                                    country_found = "India"
+                                                    is_robust = True
+                                        
+                                        # Standard US Fallback
+                                        if not is_robust:
+                                            parts = [p.strip() for p in address.split(',')]
+                                            if len(parts) >= 4 and any(us in address.lower() for us in ['united states', 'usa', ' us']):
+                                                city_found = parts[-3]
+                                                state_found = parts[-2]
+                                                country_found = parts[-1]
+                                                loc_found = parts[-4] if len(parts) >= 4 else ""
+                                                if len(state_found) <= 4:
+                                                    is_robust = True
                                 except Exception:
                                     pass
                                 
@@ -1229,23 +1699,6 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                     print("      [LLM Fallback] Standard parsing tripped. Engaging global OpenRouter cascade...")
                                     loc_found, city_found, state_found, country_found = await extract_city_state_llm(address)
                                         
-                            # Extract socials directly from Maps DOM
-                            maps_socials = {
-                                "Facebook": set(), "Instagram": set(), "LinkedIn": set(),
-                                "X (Twitter)": set(), "YouTube": set(), "TikTok": set(),
-                            }
-                            maps_links = await detail_page.query_selector_all('a[href]')
-                            for link in maps_links:
-                                href = await link.get_attribute('href')
-                                if href:
-                                    hl = href.lower()
-                                    if 'facebook.com' in hl: maps_socials["Facebook"].add(href)
-                                    elif 'instagram.com' in hl: maps_socials["Instagram"].add(href)
-                                    elif 'linkedin.com' in hl: maps_socials["LinkedIn"].add(href)
-                                    elif 'twitter.com' in hl or 'x.com' in hl: maps_socials["X (Twitter)"].add(href)
-                                    elif 'youtube.com' in hl: maps_socials["YouTube"].add(href)
-                                    elif 'tiktok.com' in hl: maps_socials["TikTok"].add(href)
-                                    
                             # Construct the dynamic City/State/Locality string
                             if city_found == "Failed to extract":
                                 city_state_loc = address if address else "Unknown"
@@ -1258,7 +1711,11 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                 print("\n[SHUTDOWN] Stop flag detected! Cancelling deep website crawl...")
                                 break
                                 
-                            website_data = await crawl_website(website, context, maps_socials)
+                            if is_of_interest:
+                                # Do not crawl the staging/free website of interest, just use socials from Maps
+                                website_data = await crawl_website("", context, maps_socials)
+                            else:
+                                website_data = await crawl_website(website, context, maps_socials)
                             
                             # Priority Level is strictly reserved for a secondary AI research agent.
                             # Do not populate.
@@ -1285,7 +1742,10 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             lead_row["AI Outreach Hook"] = ai_outreach_hook if 'ai_outreach_hook' in locals() else ""
                             
                             # BI Columns (Priority Level, Interested Services, Notes) are reserved for a secondary AI.
-                            # They will remain blank in this pipeline.
+                            # They will remain blank in this pipeline, unless it is a website of interest.
+                            if is_of_interest:
+                                lead_row["Notes"] = "website_of_interest"
+                                
                             # Root Website URL
                             import urllib.parse
                             root_web = ""
@@ -1297,6 +1757,14 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                     root_web = website
                             lead_row["Website URL"] = root_web
                             
+                            # Check if the lead has a phone number or any socials
+                            has_phone = bool(lead_row.get("Phone/WhatsApp", "").strip())
+                            has_socials = any(bool(lead_row.get(social, "").strip()) for social in ["Instagram", "Facebook", "LinkedIn", "X (Twitter)", "YouTube", "TikTok"])
+                            
+                            if not (has_phone or has_socials or is_of_interest):
+                                print(f"  [SKIP] '{safe_name}' has no phone number or socials. Skipping lead.")
+                                continue
+                                
                             leads.append(lead_row)
                             import json
                             print(f"\n[DATA EXTRACTED] --------------------------------------")
@@ -1312,6 +1780,20 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                         row_data = [cleaned_lead_row.get(col, "") for col in COLUMNS]
                                         target_row = client_id_counter + 1
                                         gs_worksheet.update(values=[row_data], range_name=f"A{target_row}", value_input_option="RAW")
+                                        try:
+                                            stream_payload = json.dumps({
+                                                "clientId": client_id_counter,
+                                                "businessName": cleaned_lead_row.get("Business Name", ""),
+                                                "phone": cleaned_lead_row.get("Phone/WhatsApp") or cleaned_lead_row.get("Phone", ""),
+                                                "whatsapp": cleaned_lead_row.get("Phone/WhatsApp") or cleaned_lead_row.get("WhatsApp", ""),
+                                                "website": cleaned_lead_row.get("Website URL", ""),
+                                                "rating": cleaned_lead_row.get("Ratings") or cleaned_lead_row.get("Rating", ""),
+                                                "reviews": cleaned_lead_row.get("Number Of Reviews") or cleaned_lead_row.get("Total Reviews", ""),
+                                                "address": cleaned_lead_row.get("Address") or cleaned_lead_row.get("Full Address", "")
+                                            })
+                                            print(f"[STREAM_LEAD]: {stream_payload}", flush=True)
+                                        except Exception as stream_e:
+                                            pass
                                         break
                                     except Exception as e:
                                         if attempt == 4:
@@ -1338,6 +1820,8 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             pass
                     finally:
                         await detail_page.close()
+                        # Pacing sleep to avoid hitting Gemini's RPM/burst rate limits (15 RPM)
+                        await asyncio.sleep(4)
                 # Scroll the feed container for the next batch via scrollIntoView
                 await page.bring_to_front()
                 cards_fresh = await page.query_selector_all('a[href*="https://www.google.com/maps/place/"]')

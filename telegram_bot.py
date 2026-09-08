@@ -206,17 +206,17 @@ async def scrape(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 else:
                     await update.message.reply_text(f"{msg}\n\n(No Excel file was generated because 0 leads were found).", parse_mode="Markdown")
                 
-                if manual_stop:
-                    os.remove("stop_scraper.flag")
-                    break # Exit infinite loop
-                    
-                # Boundary Exhaustion reached -> Ask Agent Smith
+                # Log completed query to history
                 try:
                     with open("scraped_places.txt", "a") as f:
                         date_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
                         f.write(f"[{date_str}] Command: {current_command} -> Extracted {extracted_count} leads.\n")
                 except Exception:
                     pass
+                    
+                if manual_stop:
+                    os.remove("stop_scraper.flag")
+                    break # Exit infinite loop
                     
                 if not use_agent_smith:
                     await update.message.reply_text("✅ Job completed! (Agent Smith disabled via flag). Autonomous loop terminated.")
