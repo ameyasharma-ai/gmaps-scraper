@@ -24,6 +24,41 @@ builtins.print = timestamped_print
 
 load_dotenv()
 
+def extract_phone_from_url_or_text(text):
+    if not text:
+        return ""
+    import re
+    # 1. Check wa.me / whatsapp links (e.g. https://wa.me/918469109609 or ?phone=918469109609)
+    wa_match = re.search(r'(?:wa\.me\/|whatsapp\.com\/send\?phone=|api\.whatsapp\.com\/send\?phone=)(\+?\d{10,15})', text, re.I)
+    if wa_match:
+        digits = re.sub(r'\D', '', wa_match.group(1))
+        if len(digits) == 10:
+            return '+91' + digits
+        elif len(digits) >= 11:
+            return '+' + digits
+            
+    # 2. Check tel: links
+    tel_match = re.search(r'tel:(\+?\d{10,15})', text, re.I)
+    if tel_match:
+        digits = re.sub(r'\D', '', tel_match.group(1))
+        if len(digits) == 10:
+            return '+91' + digits
+        elif len(digits) >= 11:
+            return '+' + digits
+
+    # 3. Check Indian standard mobile number patterns (+91 / 0 / 10 digits starting with 6-9)
+    in_match = re.search(r'(?:(?:\+|00)91[\s-]?)?(?:0)?[6-9]\d{9}', text)
+    if in_match:
+        digits = re.sub(r'\D', '', in_match.group(0))
+        if len(digits) == 10:
+            return '+91' + digits
+        elif len(digits) == 11 and digits.startswith('0'):
+            return '+91' + digits[1:]
+        elif len(digits) == 12 and digits.startswith('91'):
+            return '+' + digits
+    return ""
+
+
 BLACKLISTED_URLS = []
 INTEREST_URLS = []
 try:
