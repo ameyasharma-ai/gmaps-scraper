@@ -1379,6 +1379,7 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             safe_name = name.encode('ascii', 'replace').decode('ascii')
                             print(f"\n  [Google Maps] | {'Name'.ljust(11)} | {safe_name}")
                                 
+                            website = ""
                             phones = []
                             phone_elems = await detail_page.query_selector_all('button[data-item-id^="phone:tel:"]')
                             for pe in phone_elems:
