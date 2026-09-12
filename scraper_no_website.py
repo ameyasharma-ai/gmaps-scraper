@@ -1380,24 +1380,15 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                             print(f"\n  [Google Maps] | {'Name'.ljust(11)} | {safe_name}")
                                 
                             website = ""
-                            phones = []
-                            phone_elems = await detail_page.query_selector_all('button[data-item-id^="phone:tel:"]')
-                            for pe in phone_elems:
-                                phone_attr = await pe.get_attribute('data-item-id')
+                            phone = ""
+                            # Strictly extract ONLY the official primary business phone button from Google Maps (NO fallbacks)
+                            phone_btn = await detail_page.query_selector('button[data-item-id^="phone:tel:"]')
+                            if phone_btn:
+                                phone_attr = await phone_btn.get_attribute('data-item-id')
                                 if phone_attr:
-                                    p_num = phone_attr.replace('phone:tel:', '').strip()
-                                    clean_p = extract_phone_from_url_or_text(p_num) or p_num
-                                    if clean_p and clean_p not in phones:
-                                        phones.append(clean_p)
-                            
-                            # Deep Extraction Trick 1: Extract from initial website/WA link ONLY IF no phone button exists
-                            if not phones and website:
-                                extracted_wa_phone = extract_phone_from_url_or_text(website)
-                                if extracted_wa_phone and extracted_wa_phone not in phones:
-                                    phones.append(extracted_wa_phone)
-                                    print(f"  [Google Maps] | {'Phone (WA Link)'.ljust(11)} | {extracted_wa_phone}")
+                                    raw_phone = phone_attr.replace('phone:tel:', '').strip()
+                                    phone = extract_phone_from_url_or_text(raw_phone) or raw_phone
 
-                            phone = " / ".join(phones)
                             print(f"  [Google Maps] | {'Phone'.ljust(11)} | {phone if phone else 'Not Found'}")
                             
                             website = ""
@@ -1479,13 +1470,7 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                     print(f"  [Google Maps] | {'Website'.ljust(11)} | Blacklisted domain ({website}). Treating as NO-WEBSITE.")
                                     website = ""
 
-                            # Deep Extraction Trick 2: Fallback check on website link ONLY if phone is still missing
-                            if not phones and website:
-                                extracted_wa_phone = extract_phone_from_url_or_text(website)
-                                if extracted_wa_phone and extracted_wa_phone not in phones:
-                                    phones.append(extracted_wa_phone)
-                                    phone = " / ".join(phones)
-                                    print(f"  [Google Maps] | {'Phone (WA/Web)'.ljust(11)} | {extracted_wa_phone}")
+
 
                             # Extract socials directly from Maps DOM early to apply early-skip check
                             maps_socials = {
@@ -1504,21 +1489,7 @@ async def main(search_query, locality, city, num_of_leads, end_date="", end_time
                                     elif 'youtube.com' in hl: maps_socials["YouTube"].add(href)
                                     elif 'tiktok.com' in hl: maps_socials["TikTok"].add(href)
 
-                            # Deep Extraction Trick 3: Fallback check ONLY if no phone button was found
-                            if not phones:
-                                for link in maps_links:
-                                    href = await link.get_attribute('href') or ""
-                                    hl = href.lower()
-                                    # Strictly ignore Google internal URLs, reviewer profiles, maps contrib, and search links
-                                    if any(g_domain in hl for g_domain in ['google.com', 'gstatic.com', 'goo.gl']):
-                                        continue
-                                    text = await link.inner_text() or ""
-                                    extracted = extract_phone_from_url_or_text(href) or extract_phone_from_url_or_text(text)
-                                    if extracted and extracted not in phones:
-                                        phones.append(extracted)
-                                        phone = " / ".join(phones)
-                                        print(f"  [Google Maps] | {'Phone (Page Link)'.ljust(11)} | {extracted}")
-                                        break
+
 
                             has_phone = bool(phone.strip())
                             has_socials = any(len(maps_socials[social]) > 0 for social in ["Instagram", "Facebook", "LinkedIn", "X (Twitter)", "YouTube", "TikTok"])
